@@ -1,7 +1,7 @@
 ﻿---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { HOUSE_PSYCH_META } from '../../engine/rules/story-translator';
-import { HOUSE_VECTORS } from '../../engine/rules/house-vectors';
+import { getHouseVectorRule } from '../../engine/rules/house-vectors';
 import type { HouseNumber } from '../../types/chart';
 
 interface MeaningEntry {
@@ -30,8 +30,7 @@ export function getStaticPaths() {
 const entry = Astro.props as MeaningEntry;
 const fromMeta = HOUSE_PSYCH_META[entry.fromHouse];
 const toMeta = HOUSE_PSYCH_META[entry.toHouse];
-const vectorKey = `${entry.fromHouse}->${entry.toHouse}`;
-const vector = HOUSE_VECTORS[vectorKey];
+const vector = getHouseVectorRule(entry.fromHouse, entry.toHouse);
 const patternCode = `L${entry.fromHouse} → H${entry.toHouse}`;
 
 const relatedSlugs: MeaningEntry[] = [
@@ -101,7 +100,7 @@ const jsonLd = {
         <div class="font-mono text-[10.5px] uppercase tracking-widest text-muted">Related Structural Patterns</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
           {relatedSlugs.map((rel) => {
-            const rv = HOUSE_VECTORS[`${rel.fromHouse}->${rel.toHouse}`];
+            const rv = getHouseVectorRule(rel.fromHouse, rel.toHouse);
             return (
               <a
                 href={`/meanings/${rel.slug}`}
