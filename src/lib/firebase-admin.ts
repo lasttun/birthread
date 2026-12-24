@@ -459,3 +459,50 @@ export async function claimOrdersForVerifiedUser(
     ownerName: bestOwner,
   };
 }
+
+/**
+ * Persists a secular email lead (blueprint recovery link / major cycle shift alerts)
+ * into Firestore `leads/{emailSha256}` using the server Admin OAuth token.
+ */
+export async function saveLeadToFirestore(input: {
+  email: string;
+  source?: string;
+  dominantDomain?: string;
+  cycleYear?: number | null;
+  blueprintUrl?: string;
+}): Promise<boolean> {
+  const cfg = await readFirebaseAdminConfig();
+  if (!cfg) return false;
+
+  const cleanEmail = input.email.trim().toLowerCase().slice(0, 160);
+  if (!cleanEmail) return false;
+
+  const adminToken = await getGoogleAdminAccessToken(cfg);
+  if (!adminToken) return false;
+
+  const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cleanEmail));
+  const emailHash = Array.from(new Uint8Array(hashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const baseDocUrl = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  const fields: Record<string, FirestoreVal> = {
+    email: fsString(cleanEmail),
+    source: fsString((input.source || 'app_explorer_alert').slice(0, 60)),
+    dominantDomain: fsString((input.dominantDomain || '').slice(0, 60)),
+    cycleYear: input.cycleYear && Number.isFinite(input.cycleYear) ? fsInt(input.cycleYear) : { nullValue: null },
+    blueprintUrl: fsString((input.blueprintUrl || '').slice(0, 500)),
+    updatedAt: fsString(new Date().toISOString()),
+  };
+
+  const res = await fetch(`${baseDocUrl}/leads/${emailHash}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${adminToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ fields }),
+  });
+
+  return res.ok;
+}

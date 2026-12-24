@@ -271,6 +271,72 @@ import AppLayout from '../../layouts/AppLayout.astro';
               One-Time Guest ($39): Full 5-chapter Webbook + PDF, permanent access, no auto-renewal · Annual Pass ($69/yr): Adds 365-day 12-arena timing calendar + unlimited compatibility + email sync.
             </div>
           </div>
+
+          <!-- Shareable Operating Snapshot + Save Blueprint & Cycle-Shift Alerts -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="br-card-signal p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-accent font-bold">Shareable Snapshot · Zero Jargon</div>
+                <h3 class="font-serif text-xl text-ink">Share your operating profile</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                  Export a clean 1200×630 summary card showing your 4-domain balance and headline dynamic—designed for LinkedIn, X, or Slack.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
+                <button
+                  type="button"
+                  id="btn-download-share-card"
+                  class="rounded-sm bg-ink px-3.5 py-2 text-paper hover:bg-ink/90 transition cursor-pointer"
+                >
+                  Download Card (PNG)
+                </button>
+                <button
+                  type="button"
+                  id="btn-copy-share-text"
+                  class="rounded-sm border border-ink/25 bg-paper px-3.5 py-2 text-ink hover:border-ink transition cursor-pointer"
+                >
+                  Copy Summary
+                </button>
+                <a
+                  id="btn-share-x"
+                  href="https://twitter.com/intent/tweet"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-sm border border-ink/25 bg-paper px-3.5 py-2 text-ink hover:border-accent hover:text-accent transition"
+                >
+                  Post to X →
+                </a>
+              </div>
+              <p id="share-feedback" class="hidden font-mono text-[10.5px] text-[var(--bz-success)]"></p>
+            </div>
+
+            <div class="border border-ink/15 bg-white/80 p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-muted font-bold">Private Recovery · Zero Spam</div>
+                <h3 class="font-serif text-xl text-ink">Save link &amp; major shift alerts</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                  Not ready to buy yet? Keep your blueprint link backed up and receive a brief note only when a major cycle shifts. Unsubscribe anytime.
+                </p>
+              </div>
+              <form id="lead-capture-form" class="flex flex-col sm:flex-row gap-2 pt-1">
+                <input
+                  id="lead-email-input"
+                  type="email"
+                  required
+                  placeholder="you@domain.com"
+                  class="flex-1 rounded-sm border border-ink/25 bg-paper px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  id="lead-submit-btn"
+                  class="rounded-sm border border-ink bg-paper px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:bg-ink hover:text-paper transition cursor-pointer shrink-0"
+                >
+                  Save My Link
+                </button>
+              </form>
+              <p id="lead-feedback" class="hidden font-mono text-[10.5px] leading-relaxed"></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -610,6 +676,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
     cardTechFootnote.textContent = card.derivation.technicalBasis;
 
     updateExplorerDynamicCta();
+    refreshShareLink();
   }
 
   function updateExplorerDynamicCta() {
@@ -1005,9 +1072,170 @@ import AppLayout from '../../layouts/AppLayout.astro';
   });
   form.addEventListener('submit', (e) => { e.preventDefault(); runCalculation(); });
 
+  // Secular Shareable Operating Snapshot (Text Copy + X Intent + 1200x630 PNG Canvas)
+  function buildShareSummaryText(): string {
+    if (!currentChart || !currentStory) return 'Mapped my 12-arena operating blueprint on BirthRead — https://www.birthread.com/app';
+    const domainLine = currentChart.synthesisSignals
+      .map((s) => `${s.domain}: ${s.netScore >= 0 ? '+' : ''}${Math.round(s.netScore)}`)
+      .join(' · ');
+    return [
+      `My BirthRead Operating Snapshot:`,
+      currentStory.heroTitle,
+      domainLine ? `Domain balance: ${domainLine}` : '',
+      `Deterministic, traceable, zero-jargon: https://www.birthread.com/app`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function refreshShareLink() {
+    const shareX = document.getElementById('btn-share-x') as HTMLAnchorElement | null;
+    if (shareX) {
+      shareX.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(buildShareSummaryText())}`;
+    }
+  }
+
+  document.getElementById('btn-copy-share-text')?.addEventListener('click', async () => {
+    const fb = document.getElementById('share-feedback');
+    try {
+      await navigator.clipboard.writeText(buildShareSummaryText());
+      if (fb) {
+        fb.textContent = 'Summary copied ✓ — paste straight into LinkedIn, X, or Slack.';
+        fb.classList.remove('hidden');
+      }
+    } catch {
+      if (fb) {
+        fb.textContent = 'Clipboard unavailable in this browser.';
+        fb.classList.remove('hidden');
+      }
+    }
+  });
+
+  document.getElementById('btn-download-share-card')?.addEventListener('click', () => {
+    if (!currentChart || !currentStory) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Cream matte editorial paper
+    ctx.fillStyle = '#FAF8F5';
+    ctx.fillRect(0, 0, 1200, 630);
+    ctx.strokeStyle = 'rgba(20, 20, 19, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, 1136, 566);
+
+    // Kicker & Brand
+    ctx.fillStyle = '#561346';
+    ctx.font = '600 18px ui-monospace, Menlo, monospace';
+    ctx.fillText('BIRTHREAD · OPERATING SNAPSHOT', 76, 102);
+
+    ctx.fillStyle = '#561346';
+    ctx.fillRect(76, 124, 96, 3);
+
+    // Hero Headline (wrapped simply across 2 lines max)
+    ctx.fillStyle = '#141413';
+    ctx.font = '600 44px Georgia, serif';
+    const words = currentStory.heroTitle.split(/\s+/);
+    let line1 = '';
+    let line2 = '';
+    for (const w of words) {
+      if ((line1 + ' ' + w).trim().length <= 36 && !line2) line1 = (line1 + ' ' + w).trim();
+      else line2 = (line2 + ' ' + w).trim();
+    }
+    ctx.fillText(line1, 76, 198);
+    if (line2) ctx.fillText(line2.slice(0, 42), 76, 250);
+
+    // 4-Domain Bars
+    const signals = currentChart.synthesisSignals.slice(0, 4);
+    const barStartY = line2 ? 320 : 290;
+    signals.forEach((sig, i) => {
+      const y = barStartY + i * 56;
+      const isPos = sig.netScore >= 45;
+      const isBal = sig.netScore >= 15 && sig.netScore < 45;
+      const toneColor = isPos ? '#006B4E' : isBal ? '#561346' : '#8C4A27';
+
+      ctx.fillStyle = '#4A4945';
+      ctx.font = '600 18px ui-monospace, Menlo, monospace';
+      ctx.fillText(sig.domain.toUpperCase(), 76, y);
+
+      ctx.fillStyle = toneColor;
+      ctx.font = '700 22px Georgia, serif';
+      ctx.fillText(`${sig.netScore >= 0 ? '+' : ''}${Math.round(sig.netScore)}`, 290, y);
+
+      // Bar track + fill
+      ctx.fillStyle = 'rgba(20, 20, 19, 0.1)';
+      ctx.fillRect(360, y - 16, 740, 16);
+      const pct = Math.max(0.1, Math.min(1, (sig.netScore + 20) / 100));
+      ctx.fillStyle = toneColor;
+      ctx.fillRect(360, y - 16, Math.round(740 * pct), 16);
+    });
+
+    // Footer
+    ctx.fillStyle = '#4A4945';
+    ctx.font = '500 16px ui-monospace, Menlo, monospace';
+    ctx.fillText('DETERMINISTIC · ZERO-JARGON · WWW.BIRTHREAD.COM', 76, 558);
+
+    const link = document.createElement('a');
+    link.download = 'birthread-operating-snapshot.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+
+    refreshShareLink();
+    const fb = document.getElementById('share-feedback');
+    if (fb) {
+      fb.textContent = 'PNG card downloaded ✓ (1200×630)';
+      fb.classList.remove('hidden');
+    }
+  });
+
+  // Low-Friction Email Lead Capture (Save Link & Major Cycle Shift Alerts)
+  const leadForm = document.getElementById('lead-capture-form') as HTMLFormElement | null;
+  const leadInput = document.getElementById('lead-email-input') as HTMLInputElement | null;
+  const leadBtn = document.getElementById('lead-submit-btn') as HTMLButtonElement | null;
+  const leadFb = document.getElementById('lead-feedback');
+  leadForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = leadInput?.value.trim() || '';
+    if (!email) return;
+    if (leadBtn) leadBtn.disabled = true;
+    try {
+      const topDomain = currentChart?.synthesisSignals?.[0]?.domain || '';
+      const cycleYear = currentStory?.annualDerivation?.countingAge ?? null;
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          source: 'app_explorer_alert',
+          dominantDomain: topDomain,
+          cycleYear,
+          blueprintUrl: buildCrossDeviceSyncUrl('/app', false),
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (leadFb) {
+        leadFb.textContent = data.message || data.error || 'Saved.';
+        leadFb.className = `font-mono text-[10.5px] leading-relaxed ${res.ok && data.ok ? 'text-[var(--bz-success)]' : 'text-[var(--bz-caution)]'}`;
+        leadFb.classList.remove('hidden');
+      }
+      if (res.ok && data.ok && leadInput) leadInput.value = '';
+    } catch {
+      if (leadFb) {
+        leadFb.textContent = 'Unable to save right now. Please try again in a moment.';
+        leadFb.className = 'font-mono text-[10.5px] leading-relaxed text-[var(--bz-caution)]';
+        leadFb.classList.remove('hidden');
+      }
+    } finally {
+      if (leadBtn) leadBtn.disabled = false;
+    }
+  });
+
   hydrateBlueprintFromUrl();
   syncEntitlementFromUrl().then(() => {
     updateExplorerDynamicCta();
+    refreshShareLink();
   });
   fetch('/data/cities.json')
     .then((r) => r.json())
