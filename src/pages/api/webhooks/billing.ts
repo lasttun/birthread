@@ -126,7 +126,7 @@ async function handleDodoWebhook(
       : 'monograph';
   const ownerName = meta?.owner_name?.trim() || d?.customer?.name?.trim() || '';
   const email = (meta?.email || d?.customer?.email || '').trim().toLowerCase();
-  const amountTotal = Number(d?.total_amount || d?.settlement_amount || (tier === 'annual_pass' ? 4900 : 3900));
+  const amountTotal = Number(d?.total_amount || d?.settlement_amount || (tier === 'annual_pass' ? 6900 : 3900));
 
   const now = Date.now();
   const accessToken = await signAccessToken({
@@ -142,7 +142,7 @@ async function handleDodoWebhook(
     tier,
     ownerName,
     accessToken,
-    amountTotal: Number.isFinite(amountTotal) ? amountTotal : tier === 'annual_pass' ? 4900 : 3900,
+    amountTotal: Number.isFinite(amountTotal) ? amountTotal : tier === 'annual_pass' ? 6900 : 3900,
     currency: (d?.currency || 'usd').toLowerCase(),
     provider: 'dodo',
     claimedByUid: meta?.firebase_uid?.trim() || undefined,
@@ -210,7 +210,7 @@ async function handlePaddleWebhook(rawBody: string, sigHeader: string | null): P
   const ownerName = custom?.owner_name?.trim() || txn.customer?.name?.trim() || '';
   const email = (custom?.email || txn.customer?.email || '').trim().toLowerCase();
   const rawTotal = txn.details?.totals?.grand_total ?? txn.details?.totals?.total;
-  const amountTotal = Number(rawTotal || (tier === 'annual_pass' ? 4900 : 3900));
+  const amountTotal = Number(rawTotal || (tier === 'annual_pass' ? 6900 : 3900));
 
   const now = Date.now();
   const accessToken = await signAccessToken({
@@ -226,7 +226,7 @@ async function handlePaddleWebhook(rawBody: string, sigHeader: string | null): P
     tier,
     ownerName,
     accessToken,
-    amountTotal: Number.isFinite(amountTotal) ? amountTotal : tier === 'annual_pass' ? 4900 : 3900,
+    amountTotal: Number.isFinite(amountTotal) ? amountTotal : tier === 'annual_pass' ? 6900 : 3900,
     currency: (txn.currency_code || 'usd').toLowerCase(),
     provider: 'paddle',
     claimedByUid: custom?.firebase_uid?.trim() || undefined,
@@ -310,7 +310,7 @@ async function handleStripeWebhook(rawBody: string, sigHeader: string | null): P
     tier,
     ownerName,
     accessToken,
-    amountTotal: Number(session.amount_total || (tier === 'annual_pass' ? 4900 : 3900)),
+    amountTotal: Number(session.amount_total || (tier === 'annual_pass' ? 6900 : 3900)),
     currency: (session.currency || 'usd').toLowerCase(),
     provider: 'stripe',
     claimedByUid: session.metadata?.firebase_uid?.trim() || undefined,

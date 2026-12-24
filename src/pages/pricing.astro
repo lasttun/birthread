@@ -3,7 +3,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 ---
 <MarketingLayout
   title="Pricing — BirthRead"
-  description="Start free with your 12-arena Behavioral & Timing Blueprint, unlock your 5-chapter Monograph ($39 one-time), or get the Annual Timing & Alliance Pass ($49/yr)."
+  description="Start free with your 12-arena Behavioral & Timing Blueprint, unlock your 5-chapter Monograph ($39 one-time), or get the Annual Timing & Alliance Pass ($69/yr)."
   canonicalPath="/pricing"
 >
   <section class="mx-auto max-w-5xl px-6 py-16 sm:py-20 space-y-8">
@@ -21,7 +21,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
     <div id="pricing-unknown-guard" class="hidden border-l-2 border-accent bg-white/85 px-4 py-3 text-xs text-ink space-y-1">
       <div class="font-mono uppercase tracking-wider text-accent font-semibold">Saved Profile Notice · Exact Birth Time Pending</div>
       <p class="text-ink/85 leading-relaxed">
-        Your currently saved profile in Blueprint Explorer does not specify an exact birth hour. Because the $39 Personal Monograph and $49/yr Alliance Pass require verified 12-arena boundaries, please <a href="/app" class="underline font-semibold text-ink">enter your exact birth time first</a> before checking out.
+        Your currently saved profile in Blueprint Explorer does not specify an exact birth hour. Because the $39 Personal Monograph and $69/yr Alliance Pass require verified 12-arena boundaries, please <a href="/app" class="underline font-semibold text-ink">enter your exact birth time first</a> before checking out.
       </p>
     </div>
 
@@ -54,7 +54,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Tier 1 · Complete Ownership</span>
-            <span id="tier-pill-monograph" class="hidden font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold"></span>
+            <span id="tier-pill-monograph" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold bg-[var(--bz-accent-bg)] text-accent border border-accent/35">Most Popular</span>
           </div>
           <h2 class="font-serif text-2xl text-ink">Personal Monograph</h2>
           <div class="flex items-baseline gap-2">
@@ -92,10 +92,10 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
           </div>
           <h2 class="font-serif text-2xl text-ink">Timing &amp; Alliance Pass</h2>
           <div class="flex items-baseline gap-2">
-            <span class="font-serif text-3xl text-ink tabular-nums">$49</span>
-            <span class="font-mono text-xs text-muted">/ year · ~$4.08/mo</span>
+            <span class="font-serif text-3xl text-ink tabular-nums">$69</span>
+            <span class="font-mono text-xs text-muted">/ year · ~$5.75/mo</span>
           </div>
-          <p class="font-mono text-[10px] text-muted">Cancel anytime before renewal. Includes Monograph + yearly cycle reset.</p>
+          <p class="font-mono text-[10px] text-muted">vs. ~$144/yr typical subscription apps. Cancel anytime before renewal.</p>
           <ul class="space-y-2 text-sm text-ink/85 pt-3 border-t border-ink/10">
             <li>• Everything in the $39 Personal Monograph</li>
             <li>• Unlimited 2-person Co-Founder &amp; Partner Overlays</li>
@@ -110,7 +110,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
             id="checkout-annual"
             class="block w-full rounded-sm border border-ink bg-paper py-2.5 text-center text-sm font-medium text-ink hover:bg-ink hover:text-paper transition cursor-pointer"
           >
-            Get Annual Pass ($49/yr) →
+            Get Annual Pass ($69/yr) →
           </button>
           <a href="/alliance" class="block text-center font-mono text-[11px] text-muted hover:text-ink underline underline-offset-4">
             Try Live Alliance &amp; Date Simulator →
@@ -119,7 +119,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
       </div>
     </div>
 
-    <!-- Side-by-Side Value Ledger (Free vs $39 vs $49/yr) -->
+    <!-- Side-by-Side Value Ledger (Free vs $39 vs $69/yr) -->
     <div class="border border-ink/20 bg-white/75 overflow-x-auto">
       <div class="px-5 py-3.5 border-b border-ink/15 flex flex-wrap items-center justify-between gap-2">
         <span class="font-mono text-[11px] uppercase tracking-widest text-accent">What You Unlock · Side-by-Side Comparison</span>
@@ -131,7 +131,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
             <th class="px-5 py-3 font-medium">Deliverable</th>
             <th class="px-4 py-3 font-medium text-center">Free ($0)</th>
             <th class="px-4 py-3 font-semibold text-center text-accent">Monograph ($39)</th>
-            <th class="px-4 py-3 font-semibold text-center text-[var(--bz-success)]">Annual Pass ($49/yr)</th>
+            <th class="px-4 py-3 font-semibold text-center text-[var(--bz-success)]">Annual Pass ($69/yr)</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-ink/10 text-ink/90">

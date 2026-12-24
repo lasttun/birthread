@@ -71,7 +71,7 @@ export const GET: APIRoute = async ({ url }) => {
                   tier,
                   ownerName,
                   accessToken,
-                  amountTotal: Number(p.total_amount || (tier === 'annual_pass' ? 4900 : 3900)),
+                  amountTotal: Number(p.total_amount || (tier === 'annual_pass' ? 6900 : 3900)),
                   currency: (p.currency || 'usd').toLowerCase(),
                   provider: 'dodo',
                   claimedByUid: p.metadata?.firebase_uid?.trim() || undefined,
@@ -152,7 +152,7 @@ export const GET: APIRoute = async ({ url }) => {
           const ownerName = txn?.custom_data?.owner_name?.trim() || txn?.customer?.name?.trim() || '';
           const email = (txn?.custom_data?.email || txn?.customer?.email || '').trim().toLowerCase();
           const rawTotal = txn?.details?.totals?.grand_total ?? txn?.details?.totals?.total;
-          const amountTotal = Number(rawTotal || (tier === 'annual_pass' ? 4900 : 3900));
+          const amountTotal = Number(rawTotal || (tier === 'annual_pass' ? 6900 : 3900));
 
           if (paid) {
             const now = Date.now();
@@ -172,7 +172,7 @@ export const GET: APIRoute = async ({ url }) => {
                 amountTotal: Number.isFinite(amountTotal)
                   ? amountTotal
                   : tier === 'annual_pass'
-                  ? 4900
+                  ? 6900
                   : 3900,
                 currency: (txn?.currency_code || 'usd').toLowerCase(),
                 provider: 'paddle',
@@ -270,7 +270,7 @@ export const GET: APIRoute = async ({ url }) => {
         tier,
         ownerName,
         accessToken,
-        amountTotal: Number(session.amount_total || (tier === 'annual_pass' ? 4900 : 3900)),
+        amountTotal: Number(session.amount_total || (tier === 'annual_pass' ? 6900 : 3900)),
         currency: (session.currency || 'usd').toLowerCase(),
         provider: 'stripe',
         claimedByUid: session.metadata?.firebase_uid?.trim() || undefined,

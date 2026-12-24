@@ -159,8 +159,8 @@ const annualPriceId = await ensureProductAndPrice({
   description:
     'Annual digital workspace pass including the Personal Monograph, unlimited 2-person collaboration overlays, timing calendar, and .ics export.',
   taxCategory: 'saas',
-  priceDescription: 'Annual Timing & Alliance Pass ($49 USD/year)',
-  amount: '4900',
+  priceDescription: 'Annual Timing & Alliance Pass ($69 USD/year)',
+  amount: '6900',
   billingCycle: { interval: 'year', frequency: 1 },
 });
 

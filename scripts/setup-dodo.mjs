@@ -141,7 +141,7 @@ if (monographProductId && annualProductId) {
       price: {
         type: 'recurring_price',
         currency: 'USD',
-        price: 4900,
+        price: 6900,
         discount: 0,
         purchasing_power_parity: false,
         tax_inclusive: false,

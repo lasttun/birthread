@@ -142,7 +142,7 @@ export function buildExplorerConversionCta(
       secondaryHref: '/app/transits',
       secondaryLabel: 'Open Live Sky Calendar',
       contrastLine:
-        'Guest Webbook ($39 one-time, zero login) · or Full Member Pass ($49/yr, includes 365-day forecast + unlimited compatibility).',
+        'Guest Webbook ($39 one-time, zero login) · or Annual Pass ($69/yr, includes 365-day calendar + unlimited compatibility).',
       arenaBridge: {
         text: 'Want daily environmental pacing from today’s live planetary positions?',
         transitsHref: '/app/transits',
@@ -204,7 +204,7 @@ export function buildExplorerConversionCta(
   if (tier === 'monograph') {
     return {
       kicker: `Monograph Edition Unlocked · Cycle Years ${countingAge}–${horizonEnd}`,
-      title: `Your full blueprint manual is open—add live daily timing across all 12 arenas for +$49/yr.`,
+      title: `Your full blueprint manual is open—add live daily timing across all 12 arenas for $69/yr.`,
       subtitle: `You already own Chapters 01–05 (${loopText} mapped from Cycle Year ${countingAge} to ${horizonEnd}). Upgrade to Member Pass when you want daily go/caution pacing across all 12 arenas and unlimited partner matrices.`,
       proofChips: [
         'Chapters 01–05 & PDF Unlocked',
@@ -214,7 +214,7 @@ export function buildExplorerConversionCta(
       primaryHref: '/book/full',
       primaryLabel: 'Open Your Complete PDF Edition →',
       secondaryHref: '/pricing',
-      secondaryLabel: 'Add Calendar & Alliance ($49/yr)',
+      secondaryLabel: 'Add Calendar & Alliance ($69/yr)',
       contrastLine: 'Monograph Guest access verified on this device. Optional Member Pass adds live daily timing & partner syncing.',
       arenaBridge: {
         text: `Your ${activeMeta.shortName} habits pull directly on ${activeRouteName} day to day.`,
@@ -241,9 +241,9 @@ export function buildExplorerConversionCta(
     primaryHref: '/book',
     primaryLabel: 'Inspect Your Monograph ($39) →',
     secondaryHref: '/pricing',
-    secondaryLabel: 'Compare Guest ($39) vs Pass ($49/yr)',
+    secondaryLabel: 'Compare Guest ($39) vs Pass ($69/yr)',
     contrastLine:
-      'One-Time Guest ($39): Full 5-chapter Webbook + PDF, instant private link · Member Pass ($49/yr): Adds 365-day 12-arena calendar + unlimited compatibility + email sync.',
+      'One-Time Guest ($39): Full 5-chapter Webbook + PDF, permanent access, no auto-renewal · Annual Pass ($69/yr): Adds 365-day 12-arena calendar + unlimited compatibility + email sync.',
     arenaBridge: {
       text: `Your ${activeMeta.shortName} habits tie directly into ${activeRouteName} day to day.`,
       transitsHref: '/app/transits',
@@ -255,7 +255,7 @@ export function buildExplorerConversionCta(
 }
 
 /**
- * Generates Zeigarnik inventory metrics + $39 Guest vs $49/yr Member contrast for `/book`.
+ * Generates Zeigarnik inventory metrics + $39 Guest vs $69/yr Member contrast for `/book`.
  */
 export function buildBookConversionSummary(
   chart: BirthReadChartJSON,
@@ -344,8 +344,8 @@ export function buildBookConversionSummary(
       ? 'Already active on this browser · Save your private cross-device recovery link above.'
       : 'No account required. Instant access to Chapters 02–05, Appendix A ledger & clean PDF export with a private recovery link.',
     memberCardTitle: isMonoOnly
-      ? '$49/yr Member Pass · Add Daily Timing & Alliance'
-      : 'Or +$10/yr ($49/yr Pass) · Everything + Live Daily Timing',
+      ? '$69/yr Annual Pass · Add Daily Timing & Alliance'
+      : 'Or +$30/yr ($69/yr Pass) · Everything + Live Daily Timing',
     memberCardSub:
       'Includes the full $39 Monograph + 365-day 12-arena timing calendar + unlimited partner comparisons + email cloud recovery.',
     chapters: chMap,
@@ -398,9 +398,9 @@ export function buildChapterPaywallProof(
 
   return {
     eyebrow: `Ready Inside Chapter 0${ch.number} · ${stats.wordCount.toLocaleString()} Words Compiled · No Account Required`,
-    compiledNotice: `Chapter 01 is free to read above your baseline. Unlock your full 5-chapter Monograph as a Guest ($39 one-time) with zero login required—or step up by +$10 to the $49/yr Member Pass for 365-day 12-arena timing and unlimited partner analyses.`,
+    compiledNotice: `Chapter 01 is free to read above your baseline. Unlock your full 5-chapter Monograph as a Guest ($39 one-time, no auto-renewal)—or upgrade by +$30 to the $69/yr Annual Pass for 365-day 12-arena timing and unlimited partner analyses.`,
     bulletHighlights,
     guestLabel: 'Unlock Full Monograph ($39 Guest) →',
-    memberUpsellNote: 'Or get everything + 365-Day 12-Arena Calendar & Unlimited Alliance ($49/yr) →',
+    memberUpsellNote: 'Or get everything + 365-Day 12-Arena Calendar & Unlimited Alliance ($69/yr) →',
   };
 }

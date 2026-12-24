@@ -200,7 +200,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   }
 
   const tier = body.tier === 'annual_pass' ? 'annual_pass' : 'monograph';
-  const unitAmount = tier === 'annual_pass' ? '4900' : '3900';
+  const unitAmount = tier === 'annual_pass' ? '6900' : '3900';
   const productName =
     tier === 'annual_pass'
       ? 'BirthRead Annual Timing & Alliance Pass'

@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
         tier: localPayload.tier,
         ownerName: localPayload.ownerName || '',
         accessToken: body.localAccessToken,
-        amountTotal: localPayload.tier === 'annual_pass' ? 4900 : 3900,
+        amountTotal: localPayload.tier === 'annual_pass' ? 6900 : 3900,
         currency: 'usd',
         provider: 'stripe',
         claimedByUid: verifiedUser.uid,

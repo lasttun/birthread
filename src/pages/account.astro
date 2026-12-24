@@ -15,7 +15,7 @@ import AppLayout from '../layouts/AppLayout.astro';
         Account, Cloud Sync &amp; Purchase Recovery
       </h1>
       <p class="text-sm text-muted max-w-2xl leading-relaxed">
-        Guest buyers of the <span class="text-ink font-medium">$39 Monograph</span> never need an account. Sign in here when you want permanent email-backed recovery, cross-device Firestore sync for your Saved Roster &amp; Alliance pairs, or your <span class="text-ink font-medium">$49/yr Member Pass</span>.
+        Guest buyers of the <span class="text-ink font-medium">$39 Monograph</span> never need an account. Sign in here when you want permanent email-backed recovery, cross-device Firestore sync for your Saved Roster &amp; Alliance pairs, or your <span class="text-ink font-medium">$69/yr Member Pass</span>.
       </p>
     </header>
 
@@ -248,7 +248,7 @@ import AppLayout from '../layouts/AppLayout.astro';
     const t = getUnlockedTier();
     memberTierEl.textContent =
       t === 'annual_pass'
-        ? 'Active Tier: Annual Timing & Alliance Pass ($49/yr)'
+        ? 'Active Tier: Annual Timing & Alliance Pass ($69/yr)'
         : t === 'monograph'
         ? 'Active Tier: Personal Monograph ($39 Owned)'
         : 'Active Tier: Free Blueprint Explorer';

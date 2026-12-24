@@ -226,14 +226,35 @@ import AppLayout from '../../layouts/AppLayout.astro';
             </div>
           </div>
 
-          <!-- Dynamic Monograph Conversion Band (Mirror + Contrast Framing) -->
+          <!-- Dynamic Monograph Conversion Band (Zeigarnik Progress + Contrast Framing) -->
           <div id="dossier-cta-band" class="border border-ink bg-ink p-6 sm:p-7 text-paper space-y-5">
+            <!-- 5-Segment Monograph Completeness Bar (Zeigarnik Hook) -->
+            <div class="space-y-2 border-b border-paper/15 pb-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-wider">
+                <span id="dossier-progress-label" class="text-paper/85">Personal Monograph Progress · 1 of 5 Chapters Open (20%)</span>
+                <span id="dossier-progress-hint" class="text-[#6EE7B7]">Ch.01 Free · Ch.02–05 Ready to Unlock</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5" id="dossier-progress-bars" aria-hidden="true">
+                <div class="h-1.5 bg-[#6EE7B7]"></div>
+                <div class="h-1.5 bg-paper/20"></div>
+                <div class="h-1.5 bg-paper/20"></div>
+                <div class="h-1.5 bg-paper/20"></div>
+                <div class="h-1.5 bg-paper/20"></div>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 font-mono text-[9px] text-paper/60 uppercase tracking-wide">
+                <span class="text-[#6EE7B7]">01 Open</span>
+                <span>02 Locked</span>
+                <span>03 Locked</span>
+                <span>04 Locked</span>
+                <span>05 Locked</span>
+              </div>
+            </div>
             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
               <div class="space-y-2 max-w-2xl">
-                <div id="dossier-kicker" class="font-mono text-[11px] uppercase tracking-widest text-paper/75" data-i18n="exp.dossierTag">Executive Dossier Edition · $39 One-Time (No Account Required)</div>
+                <div id="dossier-kicker" class="font-mono text-[11px] uppercase tracking-widest text-paper/75" data-i18n="exp.dossierTag">Executive Dossier Edition · $39 One-Time (No Auto-Renewal)</div>
                 <h3 id="dossier-title" class="font-serif text-2xl leading-snug" data-i18n="exp.dossierTitle">Turn all 12 arenas &amp; 12 timing years into your print-ready Operating Manual.</h3>
                 <p id="dossier-sub" class="text-sm text-paper/80 leading-relaxed" data-i18n="exp.dossierSub">
-                  Includes full 12-Arena analysis, Work &amp; Partner Fit Matrices, 12-year forward roadmap, 90-day protocol, 8 bespoke If–Then rules, Appendix A Verification Ledger, and single-click Print PDF.
+                  Includes full 12-Arena analysis, Work &amp; Resource Fit Matrices, 12-year forward roadmap, 90-day protocol, 8 bespoke If–Then rules, Appendix A Verification Ledger, and single-click Print PDF.
                 </p>
                 <div id="dossier-chips" class="pt-1 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-wider text-paper/90"></div>
               </div>
@@ -242,12 +263,12 @@ import AppLayout from '../../layouts/AppLayout.astro';
                   Inspect Your Monograph ($39) →
                 </a>
                 <a id="dossier-secondary-btn" href="/pricing" class="rounded-sm border border-paper/35 px-5 py-2.5 text-center font-mono text-[11px] uppercase tracking-wider text-paper/90 hover:bg-paper/10 transition">
-                  Compare Guest ($39) vs Pass ($49/yr)
+                  Compare Guest ($39) vs Pass ($69/yr)
                 </a>
               </div>
             </div>
             <div id="dossier-contrast-line" class="border-t border-paper/15 pt-3 font-mono text-[11px] text-paper/75 leading-relaxed">
-              One-Time Guest ($39): Full 5-chapter Webbook + PDF, zero login required · Member Pass ($49/yr): Adds 365-day 12-arena timing calendar + unlimited compatibility + email sync.
+              One-Time Guest ($39): Full 5-chapter Webbook + PDF, permanent access, no auto-renewal · Annual Pass ($69/yr): Adds 365-day 12-arena timing calendar + unlimited compatibility + email sync.
             </div>
           </div>
         </div>
@@ -357,6 +378,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
     SIGNS_SIAMESE_TH,
     TAKSA_ROLE_TH,
   } from '../../lib/i18n';
+  import { isMonographEntitled } from '../../lib/entitlement';
   import type { BirthReadChartJSON, EphemerisSystem, HouseNumber, TaksaRole } from '../../types/chart';
 
   let cities: CityRecord[] = [];
@@ -633,6 +655,22 @@ import AppLayout from '../../layouts/AppLayout.astro';
       secondaryBtn.textContent = cta.secondaryLabel;
     }
     if (contrastEl) contrastEl.textContent = cta.contrastLine;
+
+    const progLabel = document.getElementById('dossier-progress-label');
+    const progHint = document.getElementById('dossier-progress-hint');
+    const progBars = document.getElementById('dossier-progress-bars');
+    if (progLabel && progBars) {
+      const unlocked = isMonographEntitled();
+      if (unlocked) {
+        progLabel.textContent = 'Personal Monograph Progress · 5 of 5 Chapters Unlocked (100%) ✓';
+        if (progHint) progHint.textContent = 'Complete Dossier & Print PDF Ready';
+        progBars.innerHTML = Array.from({ length: 5 }, () => `<div class="h-1.5 bg-[#6EE7B7]"></div>`).join('');
+      } else {
+        progLabel.textContent = 'Personal Monograph Progress · 1 of 5 Chapters Open (20%)';
+        if (progHint) progHint.textContent = 'Ch.01 Free · Ch.02–05 Ready to Unlock';
+        progBars.innerHTML = `<div class="h-1.5 bg-[#6EE7B7]"></div>${Array.from({ length: 4 }, () => `<div class="h-1.5 bg-paper/20"></div>`).join('')}`;
+      }
+    }
   }
 
   function mountSvg(chart: BirthReadChartJSON) {

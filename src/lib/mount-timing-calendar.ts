@@ -267,12 +267,12 @@ export function mountTimingCalendar(root: HTMLElement, opts: MountCalendarOption
                     <p class="text-ink/85 leading-relaxed">
                       ${
                         isTh
-                          ? `เดือนปัจจุบัน (${MONTH_NAMES_TH_PUBLIC[baseMonth0]} ${baseYear}) เปิดให้ทดลองดูฟรี ปลดล็อกแพ็กเกจ Annual Pass ($49/ปี) เพื่อสแกนปฏิทินล่วงหน้าทั้งปีและส่งออกวันสำคัญ 90 วันลงมือถือ`
-                          : `The current month (${MONTH_NAMES_PUBLIC[baseMonth0]} ${baseYear}) is unlocked as a free preview. Get the Annual Timing &amp; Alliance Pass ($49/yr) to browse all future months and export 90-day High-Signal .ics schedules.`
+                          ? `เดือนปัจจุบัน (${MONTH_NAMES_TH_PUBLIC[baseMonth0]} ${baseYear}) เปิดให้ทดลองดูฟรี ปลดล็อกแพ็กเกจ Annual Pass ($69/ปี) เพื่อสแกนปฏิทินล่วงหน้าทั้งปีและส่งออกวันสำคัญ 90 วันลงมือถือ`
+                          : `The current month (${MONTH_NAMES_PUBLIC[baseMonth0]} ${baseYear}) is unlocked as a free preview. Get the Annual Timing &amp; Alliance Pass ($69/yr) to browse all future months and export 90-day High-Signal .ics schedules.`
                       }
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
-                      <a href="/pricing" class="rounded-sm bg-ink px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-paper">${isTh ? 'ปลดล็อก Annual Pass ($49/ปี) →' : 'Unlock Annual Pass ($49/yr) →'}</a>
+                      <a href="/pricing" class="rounded-sm bg-ink px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-paper">${isTh ? 'ปลดล็อก Annual Pass ($69/ปี) →' : 'Unlock Annual Pass ($69/yr) →'}</a>
                       ${
                         opts.allowDemo
                           ? `<button type="button" id="cal-demo-unlock" class="rounded-sm border border-ink/30 px-3 py-2 font-mono text-[11px] text-ink hover:border-ink cursor-pointer">${isTh ? 'ปลดล็อกทดสอบ (Founder Demo)' : 'Preview Locally (Founder Demo)'}</button>`
@@ -314,7 +314,7 @@ export function mountTimingCalendar(root: HTMLElement, opts: MountCalendarOption
 
             ${
               !unlocked && !isFreePreviewMonth && inspectDate.getUTCMonth() !== baseMonth0
-                ? `<p class="text-sm text-muted">${isTh ? 'รายละเอียดคำแนะนำรายวันสำหรับเดือนถัดไปปลดล็อกได้ด้วยแพ็กเกจ $49/ปี Timing & Alliance Pass' : 'Detailed behavioral actions for future months unlock with the $49/yr Timing &amp; Alliance Pass.'}</p>`
+                ? `<p class="text-sm text-muted">${isTh ? 'รายละเอียดคำแนะนำรายวันสำหรับเดือนถัดไปปลดล็อกได้ด้วยแพ็กเกจ $69/ปี Timing & Alliance Pass' : 'Detailed behavioral actions for future months unlock with the $69/yr Timing &amp; Alliance Pass.'}</p>`
                 : `<div class="space-y-4">
                     <div class="border-l-2 border-ink/25 pl-3 space-y-1">
                       <div class="font-mono text-[10px] uppercase tracking-widest text-muted">${isTh ? 'จังหวะรายวัน (รอบเปลี่ยน ~2.25 วัน)' : 'Daily Tempo (~2.25-Day Shift)'}</div>
@@ -507,7 +507,7 @@ function render12HouseSectionHtml(
         <div class="font-mono text-[11px] uppercase tracking-widest text-accent">All 12 Life Arenas · ${dateIso}</div>
         <h3 class="font-serif text-2xl text-ink">Full 12-Arena Daily Forecast Locked for Future Dates</h3>
         <p class="text-sm text-muted max-w-[65ch]">
-          Select any date inside the current month for a complete 12-arena transit inspection, or unlock the Annual Timing &amp; Alliance Pass ($49/yr) to trace every house ruler across the full year.
+          Select any date inside the current month for a complete 12-arena transit inspection, or unlock the Annual Timing &amp; Alliance Pass ($69/yr) to trace every house ruler across the full year.
         </p>
       </div>
     `;
