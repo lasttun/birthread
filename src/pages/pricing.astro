@@ -1,5 +1,21 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { computeBirthReadChart } from '../engine/index';
+import { buildMonograph } from '../engine/book/monograph';
+
+const specimenChart = computeBirthReadChart({
+  utcIso: '1991-02-20T12:58:00Z',
+  ianaTimezone: 'Asia/Bangkok',
+  latitude: 18.7883,
+  longitude: 98.9853,
+  birthTimeKnown: true,
+  ageYears: 35,
+  transitDateIso: '2026-12-16T17:00:00Z',
+});
+const specimenMono = buildMonograph(specimenChart, { ownerName: 'Specimen Edition' });
+const sampleFitRows = specimenMono.chapters[1]?.summaryTable?.rows.slice(0, 3) ?? [];
+const sampleRoadmapRows = specimenMono.chapters[3]?.summaryTable?.rows.slice(0, 4) ?? [];
+const sampleIfThen = specimenMono.chapters[4]?.sections.find((s) => s.ifThenRule)?.ifThenRule ?? null;
 ---
 <MarketingLayout
   title="Pricing — BirthRead"
@@ -115,6 +131,57 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
           <a href="/alliance" class="block text-center font-mono text-[11px] text-muted hover:text-ink underline underline-offset-4">
             Try Live Alliance &amp; Date Simulator →
           </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inside the $39 Monograph — Real Specimen Preview Spread -->
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-ink/15 pb-3">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">Specimen Excerpts · Actual Engine Output</div>
+          <h2 class="font-serif text-2xl sm:text-3xl text-ink mt-1">Inside the $39 Personal Monograph</h2>
+        </div>
+        <a href="/book/1" class="font-mono text-xs text-accent underline underline-offset-4 hover:text-ink">
+          Read Chapter 01 Free →
+        </a>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="br-card-signal p-4 space-y-3">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-accent font-bold">Ch.02 · Work &amp; Resource Matrix</div>
+          <div class="space-y-2 text-xs text-ink/90">
+            {sampleFitRows.map((row) => (
+              <div class="border-t border-ink/10 pt-2">
+                <div class="font-mono text-[10px] uppercase text-muted">{row[0]}</div>
+                <div class="font-medium text-ink mt-0.5">{row[1]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="br-card-positive p-4 space-y-3">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--bz-success)] font-bold">Ch.04 · 12-Year Forward Roadmap</div>
+          <div class="space-y-2 text-xs text-ink/90">
+            {sampleRoadmapRows.map((row) => (
+              <div class="border-t border-ink/10 pt-2 flex items-baseline justify-between gap-2">
+                <span class="font-mono text-[10px] font-semibold text-[var(--bz-success)] shrink-0">{row[0]}</span>
+                <span class="text-right text-ink/85 truncate">{row[1]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="br-card-caution p-4 space-y-3">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--bz-caution)] font-bold">Ch.05 · Bespoke If–Then Rule</div>
+          {sampleIfThen ? (
+            <div class="space-y-2 text-xs leading-relaxed text-ink/90 border-t border-ink/10 pt-2">
+              <p><strong class="font-mono text-[10px] uppercase text-[var(--bz-caution)]">IF:</strong> {sampleIfThen.trigger}</p>
+              <p><strong class="font-mono text-[10px] uppercase text-[var(--bz-success)]">THEN:</strong> {sampleIfThen.action}</p>
+            </div>
+          ) : (
+            <p class="text-xs text-muted">Personalized operating rules compiled directly from your natal arenas.</p>
+          )}
+          <div class="border-t border-ink/10 pt-2 font-mono text-[10px] text-muted">
+            1 of 8 bespoke rules included in your edition
+          </div>
         </div>
       </div>
     </div>

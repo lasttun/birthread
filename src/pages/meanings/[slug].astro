@@ -1,79 +1,130 @@
 ﻿---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { HOUSE_PSYCH_META } from '../../engine/rules/story-translator';
+import { HOUSE_VECTORS } from '../../engine/rules/house-vectors';
 import type { HouseNumber } from '../../types/chart';
 
-const ARCHETYPE_SLUGS: Array<{ slug: string; house: HouseNumber; hook: string }> = [
-  { slug: 'l1-in-h1', house: 1, hook: 'Self-Directed Identity Anchor: High personal agency where external validation trails internal standards.' },
-  { slug: 'l1-in-h10', house: 10, hook: 'Vocation-First Operating Pattern: Personal identity merges tightly with public execution and measurable output.' },
-  { slug: 'l2-in-h11', house: 2, hook: 'Network-Linked Capital Pattern: Financial accumulation scales cleanly through strategic distribution and alliances.' },
-  { slug: 'l7-in-h7', house: 7, hook: 'Balanced Alliance Anchor: Partnerships perform best when written scope and autonomy remain clearly balanced.' },
-  { slug: 'l10-in-h1', house: 10, hook: 'Founder-Led Execution Pattern: Career momentum accelerates fastest when you visibly sign and own final quality.' },
-  { slug: 'l1-in-h12', house: 12, hook: 'Behind-the-Scenes Architect: Deep strategic leverage thrives away from constant spotlight noise.' },
-];
-
-export function getStaticPaths() {
-  return [
-    { params: { slug: 'l1-in-h1' } },
-    { params: { slug: 'l1-in-h10' } },
-    { params: { slug: 'l2-in-h11' } },
-    { params: { slug: 'l7-in-h7' } },
-    { params: { slug: 'l10-in-h1' } },
-    { params: { slug: 'l1-in-h12' } },
-  ];
+interface MeaningEntry {
+  slug: string;
+  fromHouse: HouseNumber;
+  toHouse: HouseNumber;
 }
 
-const { slug } = Astro.params;
-const entry = ARCHETYPE_SLUGS.find((e) => e.slug === slug) ?? ARCHETYPE_SLUGS[0];
-const meta = HOUSE_PSYCH_META[entry.house];
+const ALL_HOUSES: HouseNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+export function getStaticPaths() {
+  const houses: HouseNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const entries: Array<{ slug: string; fromHouse: HouseNumber; toHouse: HouseNumber }> = [];
+  for (const h of houses) {
+    entries.push({ slug: `l1-in-h${h}`, fromHouse: 1, toHouse: h });
+  }
+  for (const h of houses) {
+    entries.push({ slug: `l10-in-h${h}`, fromHouse: 10, toHouse: h });
+  }
+  entries.push({ slug: 'l2-in-h11', fromHouse: 2, toHouse: 11 });
+  entries.push({ slug: 'l7-in-h7', fromHouse: 7, toHouse: 7 });
+
+  return entries.map((e) => ({ params: { slug: e.slug }, props: e }));
+}
+
+const entry = Astro.props as MeaningEntry;
+const fromMeta = HOUSE_PSYCH_META[entry.fromHouse];
+const toMeta = HOUSE_PSYCH_META[entry.toHouse];
+const vectorKey = `${entry.fromHouse}->${entry.toHouse}`;
+const vector = HOUSE_VECTORS[vectorKey];
+const patternCode = `L${entry.fromHouse} → H${entry.toHouse}`;
+
+const relatedSlugs: MeaningEntry[] = [
+  ...ALL_HOUSES.filter((h) => h !== entry.toHouse).slice(0, 3).map((h) => ({
+    slug: `l${entry.fromHouse}-in-h${h}`,
+    fromHouse: entry.fromHouse,
+    toHouse: h,
+  })),
+  entry.fromHouse === 1
+    ? { slug: `l10-in-h${entry.toHouse}`, fromHouse: 10, toHouse: entry.toHouse }
+    : { slug: `l1-in-h${entry.toHouse}`, fromHouse: 1, toHouse: entry.toHouse },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${vector.headline}: ${fromMeta.shortName} Routed Into ${toMeta.shortName} (${patternCode})`,
+  description: vector.coreThesis,
+  author: { '@type': 'Organization', name: 'BirthRead' },
+  publisher: { '@type': 'Organization', name: 'BirthRead', url: 'https://www.birthread.com' },
+  mainEntityOfPage: `https://www.birthread.com/meanings/${entry.slug}`,
+};
 ---
 
 <MarketingLayout
-  title={`${meta.title} (${entry.slug.toUpperCase()}) — BirthRead Pattern Library`}
-  description={entry.hook}
+  title={`${vector.headline} (${patternCode}) — BirthRead Pattern Library`}
+  description={`${fromMeta.shortName} → ${toMeta.shortName}: ${vector.coreThesis}`}
   canonicalPath={`/meanings/${entry.slug}`}
+  jsonLd={jsonLd}
 >
   <article class="mx-auto max-w-3xl px-6 py-12 sm:py-16 space-y-10">
     <header class="border-b border-ink/15 pb-8 space-y-3">
       <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
-        Structural Pattern · {entry.slug.toUpperCase()}
+        Structural Pattern · {patternCode} · {fromMeta.shortName} → {toMeta.shortName}
       </div>
       <h1 class="font-serif text-3xl sm:text-5xl text-ink leading-tight">
-        {meta.title}
+        {vector.headline}
       </h1>
-      <p class="text-base sm:text-lg text-muted leading-relaxed">{entry.hook}</p>
+      <p class="text-base sm:text-lg text-muted leading-relaxed">{vector.coreThesis}</p>
     </header>
 
-    <div class="space-y-6">
-      <section class="space-y-2">
-        <h2 class="font-serif text-2xl text-ink">How This Signature Behaves in Daily Decisions</h2>
-        <p class="text-base leading-relaxed text-ink/85">
-          In the BirthRead system, an arena does not operate in isolation. Its governing energy is routed through whatever other life sector receives its stewardship. Mapping this directional pathway explains why discipline in one domain unexpectedly lifts or constrains outcomes elsewhere.
+    <div class="space-y-7">
+      <section class="br-card-signal p-5 space-y-2">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-accent font-bold">
+          Causal Route · Arena {String(entry.fromHouse).padStart(2, '0')} → Arena {String(entry.toHouse).padStart(2, '0')}
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-ink/90">
+          When the ruler of <strong>{fromMeta.title}</strong> lands inside <strong>{toMeta.title}</strong>, choices around <em>{fromMeta.shortName.toLowerCase()}</em> consistently funnel into the conditions and trade-offs of <em>{toMeta.shortName.toLowerCase()}</em>.
         </p>
       </section>
 
-      <section class="border-l-2 border-accent pl-5 py-1 space-y-1">
-        <div class="font-mono text-[10px] uppercase tracking-widest text-accent">Domain Scope · {meta.shortName}</div>
-        <p class="text-sm leading-relaxed text-ink/90">{meta.tagline}</p>
+      <section class="br-card-positive p-5 space-y-2">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[var(--bz-success)] font-bold">
+          + Practical Operating Move
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-ink/90">{vector.practicalGuidance}</p>
       </section>
 
-      <section class="space-y-2">
-        <h2 class="font-serif text-2xl text-ink">Applying Your Exact Coordinates</h2>
+      <section class="space-y-2.5">
+        <h2 class="font-serif text-2xl text-ink">Why One Vector Is Never the Full Picture</h2>
         <p class="text-base leading-relaxed text-ink/85">
-          Generic pattern summaries only describe a single vector. Your live blueprint computes all twelve causal chains, feedback loops, cross-domain alignments, and your active 12-year timing progression against True-Sky Sidereal coordinates.
+          This pattern describes a single routing link inside a 12-arena graph. Real behavioral dynamics shift once you factor in planetary pacing, co-rulership links, multi-hop dispositor chains, and your active 12-year cycle. BirthRead calculates the entire chain deterministically using the Traditional Thai Suriyayat (Mean-Motion) ephemeris, with optional True-Sky Lahiri verification.
         </p>
+      </section>
+
+      <section class="space-y-3 border-t border-ink/15 pt-6">
+        <div class="font-mono text-[10.5px] uppercase tracking-widest text-muted">Related Structural Patterns</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+          {relatedSlugs.map((rel) => {
+            const rv = HOUSE_VECTORS[`${rel.fromHouse}->${rel.toHouse}`];
+            return (
+              <a
+                href={`/meanings/${rel.slug}`}
+                class="border border-ink/15 bg-white/75 px-3.5 py-2.5 text-ink hover:border-accent hover:text-accent transition space-y-0.5 block"
+              >
+                <div class="text-[10px] text-muted uppercase">L{rel.fromHouse} → H{rel.toHouse}</div>
+                <div class="font-sans text-xs font-medium">{rv.headline}</div>
+              </a>
+            );
+          })}
+        </div>
       </section>
     </div>
 
     <div class="border-t border-ink/15 pt-8 flex flex-wrap gap-3">
-      <a href="/app" class="rounded-sm bg-accent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-white hover:opacity-90 transition">
-        Generate Your Free Blueprint →
+      <a href={`/app?arena=${entry.fromHouse}`} class="rounded-sm bg-accent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-white hover:opacity-90 transition">
+        Inspect Arena {String(entry.fromHouse).padStart(2, '0')} in Free Explorer →
       </a>
       <a href="/book" class="rounded-sm border border-ink/30 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink hover:border-ink transition">
-        Read Sample Monograph Chapters
+        Preview Monograph Ch.01
       </a>
-      <a href="/concepts/kaset-domicile-strength" class="px-3 py-2.5 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink">
-        Explore Method Principles
+      <a href="/concepts/acharn-chian-method" class="px-3 py-2.5 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink">
+        Methodology Notes
       </a>
     </div>
   </article>
