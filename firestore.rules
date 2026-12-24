@@ -1,0 +1,240 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Cloud Firestore Standard Edition)
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (must match Firebase Auth request.auth.uid)
+// Client-editable fields (optional on create/update):
+//   - email: string (<= 160 chars)
+//   - displayName: string (<= 80 chars)
+//   - ownerName: string (<= 80 chars)
+//   - activeEphemeris: string ('suriyayat' | 'lahiri')
+//   - primaryInput: map (<= 15 keys)
+//   - updatedAt: string (<= 40 chars, ISO-8601 timestamp)
+// Server-managed billing fields (Admin SDK / REST API only; forbidden from client create/update/delete):
+//   - tier: string
+//   - tierExp: number | null
+//   - accessToken: string
+//   - stripeCustomerId: string
+//   - lastOrderId: string
+//
+// Subcollection: users/{userId}/profiles
+// Document ID: {profileId} (<= 80 chars)
+// Fields (all required):
+//   - id: string (1..80 chars, immutable on update)
+//   - name: string (1..80 chars)
+//   - date: string (<= 20 chars)
+//   - time: string (<= 10 chars)
+//   - birthTimeKnown: bool
+//   - city: string (<= 120 chars)
+//   - latitude: number (-90..90)
+//   - longitude: number (-180..180)
+//   - ianaTimezone: string (<= 60 chars)
+//   - utcIso: string (<= 40 chars)
+//   - updatedAt: string (<= 40 chars)
+//
+// Collection: orders
+// Document ID: {orderId} (Stripe checkout session ID)
+// Access: Strictly server-side via Admin SDK / REST API only (all client read/write denied).
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Default Deny at Root
+    // ---------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+
+    // Check if the caller is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller owns the user-scoped document tree
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if a document contains only keys in allowedFields
+    function hasOnlyAllowedFields(data, allowedFields) {
+      return data.keys().hasOnly(allowedFields);
+    }
+
+    // Check if a document contains all keys in requiredFields
+    function hasRequiredFields(data, requiredFields) {
+      return data.keys().hasAll(requiredFields);
+    }
+
+    // Ensure specified immutable fields were not modified or removed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate an optional string field's type and length bounds
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Allowed client-editable fields on users/{userId}
+    function allowedUserClientFields() {
+      return [
+        'email',
+        'displayName',
+        'ownerName',
+        'activeEphemeris',
+        'primaryInput',
+        'updatedAt'
+      ];
+    }
+
+    // Server-managed billing fields on users/{userId} (never client-writable)
+    function protectedUserBillingFields() {
+      return [
+        'tier',
+        'tierExp',
+        'accessToken',
+        'stripeCustomerId',
+        'lastOrderId'
+      ];
+    }
+
+    // All valid fields that may exist on users/{userId}
+    function allowedUserAllFields() {
+      return [
+        'email',
+        'displayName',
+        'ownerName',
+        'activeEphemeris',
+        'primaryInput',
+        'updatedAt',
+        'tier',
+        'tierExp',
+        'accessToken',
+        'stripeCustomerId',
+        'lastOrderId'
+      ];
+    }
+
+    // Allowed fields on users/{userId}/profiles/{profileId}
+    function allowedSavedProfileFields() {
+      return [
+        'id',
+        'name',
+        'date',
+        'time',
+        'birthTimeKnown',
+        'city',
+        'latitude',
+        'longitude',
+        'ianaTimezone',
+        'utcIso',
+        'updatedAt'
+      ];
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators
+    // ---------------------------------------------------------------
+
+    // Validate all client-editable fields present on users/{userId}
+    function isValidUserClientFields(data) {
+      return isValidOptionalString(data, 'email', 0, 160) &&
+             isValidOptionalString(data, 'displayName', 0, 80) &&
+             isValidOptionalString(data, 'ownerName', 0, 80) &&
+             (!('activeEphemeris' in data) ||
+               (data.activeEphemeris is string &&
+                data.activeEphemeris in ['suriyayat', 'lahiri'])) &&
+             (!('primaryInput' in data) ||
+               (data.primaryInput is map &&
+                data.primaryInput.keys().size() <= 15)) &&
+             isValidOptionalString(data, 'updatedAt', 0, 40);
+    }
+
+    // Validator for creating users/{userId} (must not include server billing keys)
+    function isValidUserCreate(data) {
+      return !data.keys().hasAny(protectedUserBillingFields()) &&
+             hasOnlyAllowedFields(data, allowedUserClientFields()) &&
+             data.keys().size() >= 1 &&
+             isValidUserClientFields(data);
+    }
+
+    // Validator for updating users/{userId} (preserves server billing keys untouched)
+    function isValidUserUpdate(newData, oldData) {
+      return !newData.diff(oldData).affectedKeys().hasAny(protectedUserBillingFields()) &&
+             newData.diff(oldData).affectedKeys().hasOnly(allowedUserClientFields()) &&
+             hasOnlyAllowedFields(newData, allowedUserAllFields()) &&
+             isValidUserClientFields(newData);
+    }
+
+    // Validator for creating/updating users/{userId}/profiles/{profileId}
+    function isValidSavedProfile(data, profileId) {
+      return profileId is string &&
+             profileId.size() >= 1 &&
+             profileId.size() <= 80 &&
+             hasOnlyAllowedFields(data, allowedSavedProfileFields()) &&
+             hasRequiredFields(data, allowedSavedProfileFields()) &&
+             data.id is string &&
+             data.id.size() >= 1 &&
+             data.id.size() <= 80 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.date is string &&
+             data.date.size() <= 20 &&
+             data.time is string &&
+             data.time.size() <= 10 &&
+             data.birthTimeKnown is bool &&
+             data.city is string &&
+             data.city.size() <= 120 &&
+             data.latitude is number &&
+             data.latitude >= -90 &&
+             data.latitude <= 90 &&
+             data.longitude is number &&
+             data.longitude >= -180 &&
+             data.longitude <= 180 &&
+             data.ianaTimezone is string &&
+             data.ianaTimezone.size() <= 60 &&
+             data.utcIso is string &&
+             data.utcIso.size() <= 40 &&
+             data.updatedAt is string &&
+             data.updatedAt.size() <= 40;
+    }
+
+    // ---------------------------------------------------------------
+    // Collection Rules
+    // ---------------------------------------------------------------
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserCreate(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+
+      match /profiles/{profileId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidSavedProfile(request.resource.data, profileId);
+        allow update: if isOwner(userId) &&
+                         areImmutableFieldsUnchanged(['id']) &&
+                         isValidSavedProfile(request.resource.data, profileId);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if false;
+    }
+  }
+}

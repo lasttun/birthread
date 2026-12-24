@@ -1,0 +1,97 @@
+﻿---
+import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
+import HeadMeta from '../components/HeadMeta.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import LangToggle from '../components/LangToggle.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import AccessBadge from '../components/AccessBadge.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Personal Operating Monograph — Behavioral & Timing Architecture with full causal provenance.',
+} = Astro.props;
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isBookIndex = currentPath === '/book';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <HeadMeta title={title} description={description} />
+  </head>
+  <body class="min-h-screen antialiased flex flex-col bg-paper text-ink">
+    <a href="#main-content" class="bz-skip-link">Skip to monograph content</a>
+    <header class="no-print border-b border-ink/15 bg-paper">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <a href="/" class="flex items-center gap-2">
+            <BrandLogo variant="tile" size={30} />
+            <span class="font-serif text-lg sm:text-xl tracking-tight text-ink">BirthRead</span>
+          </a>
+          <span class="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-muted">/ Monograph</span>
+        </div>
+        <nav class="flex items-center gap-2 sm:gap-4 text-[11px] sm:text-xs font-mono whitespace-nowrap" aria-label="Reader controls">
+          <a href="/app" class="text-muted hover:text-ink transition" data-i18n="nav.explorerShort">Explorer</a>
+          <a href="/app/transits" class="hidden sm:inline text-muted hover:text-ink transition" data-i18n="nav.calendar">Calendar</a>
+          <a href="/book" aria-current={isBookIndex ? 'page' : undefined} class={isBookIndex ? 'text-ink font-semibold underline underline-offset-4 decoration-accent' : 'text-muted hover:text-ink transition'} data-i18n="nav.contents">Contents</a>
+          <div class="hidden sm:inline-flex items-center gap-2">
+            <AccessBadge compact />
+            <LangToggle compact />
+            <ThemeToggle compact />
+            <button
+              type="button"
+              data-open-cmd
+              class="border border-ink/20 px-2 py-1 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
+              title="Quick Jump (Ctrl+K)"
+            >
+              ⌘K
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="rounded-sm border border-ink/30 px-2.5 sm:px-3 py-1.5 text-ink hover:border-ink transition cursor-pointer whitespace-nowrap"
+            data-i18n="nav.print"
+          >
+            Print / PDF
+          </button>
+        </nav>
+      </div>
+      <!-- Mobile Compact Language, Theme & Jump Strip inside Monograph Reader -->
+      <div class="sm:hidden border-t border-ink/10 bg-ink/[0.02] px-3 py-1.5 flex items-center justify-between gap-1.5 text-[10px] font-mono">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="/app/transits" class="text-muted hover:text-ink" data-i18n="nav.calendar">Calendar</a>
+          <button type="button" data-open-cmd class="border border-ink/20 px-1.5 py-0.5 text-muted hover:text-ink cursor-pointer">⌘K</button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <AccessBadge compact />
+          <LangToggle compact />
+          <ThemeToggle compact />
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="no-print mt-16 border-t border-ink/15 py-10 text-xs text-muted bz-safe-bottom">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 sm:flex-row sm:items-center sm:justify-between">
+        <p data-i18n="footer.disclaimer">For personal reflection, educational, and entertainment purposes only — not medical, legal, or financial advice.</p>
+        <div class="flex flex-wrap gap-5">
+          <a href="/app/saved" class="hover:text-ink" data-i18n="footer.saved">Saved Profiles</a>
+          <a href="/legal/terms" class="hover:text-ink">Terms</a>
+          <a href="/legal/privacy" class="hover:text-ink">Privacy</a>
+          <a href="/legal/refund" class="hover:text-ink">Refunds</a>
+          <a href="mailto:support@birthread.com" class="hover:text-ink">Support</a>
+        </div>
+      </div>
+    </footer>
+    <CommandPalette />
+  </body>
+</html>

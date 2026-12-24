@@ -1,0 +1,80 @@
+﻿---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { HOUSE_PSYCH_META } from '../../engine/rules/story-translator';
+import type { HouseNumber } from '../../types/chart';
+
+const ARCHETYPE_SLUGS: Array<{ slug: string; house: HouseNumber; hook: string }> = [
+  { slug: 'l1-in-h1', house: 1, hook: 'Self-Directed Identity Anchor: High personal agency where external validation trails internal standards.' },
+  { slug: 'l1-in-h10', house: 10, hook: 'Vocation-First Operating Pattern: Personal identity merges tightly with public execution and measurable output.' },
+  { slug: 'l2-in-h11', house: 2, hook: 'Network-Linked Capital Pattern: Financial accumulation scales cleanly through strategic distribution and alliances.' },
+  { slug: 'l7-in-h7', house: 7, hook: 'Balanced Alliance Anchor: Partnerships perform best when written scope and autonomy remain clearly balanced.' },
+  { slug: 'l10-in-h1', house: 10, hook: 'Founder-Led Execution Pattern: Career momentum accelerates fastest when you visibly sign and own final quality.' },
+  { slug: 'l1-in-h12', house: 12, hook: 'Behind-the-Scenes Architect: Deep strategic leverage thrives away from constant spotlight noise.' },
+];
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'l1-in-h1' } },
+    { params: { slug: 'l1-in-h10' } },
+    { params: { slug: 'l2-in-h11' } },
+    { params: { slug: 'l7-in-h7' } },
+    { params: { slug: 'l10-in-h1' } },
+    { params: { slug: 'l1-in-h12' } },
+  ];
+}
+
+const { slug } = Astro.params;
+const entry = ARCHETYPE_SLUGS.find((e) => e.slug === slug) ?? ARCHETYPE_SLUGS[0];
+const meta = HOUSE_PSYCH_META[entry.house];
+---
+
+<MarketingLayout
+  title={`${meta.title} (${entry.slug.toUpperCase()}) — BirthRead Pattern Library`}
+  description={entry.hook}
+  canonicalPath={`/meanings/${entry.slug}`}
+>
+  <article class="mx-auto max-w-3xl px-6 py-12 sm:py-16 space-y-10">
+    <header class="border-b border-ink/15 pb-8 space-y-3">
+      <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+        Structural Pattern · {entry.slug.toUpperCase()}
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl text-ink leading-tight">
+        {meta.title}
+      </h1>
+      <p class="text-base sm:text-lg text-muted leading-relaxed">{entry.hook}</p>
+    </header>
+
+    <div class="space-y-6">
+      <section class="space-y-2">
+        <h2 class="font-serif text-2xl text-ink">How This Signature Behaves in Daily Decisions</h2>
+        <p class="text-base leading-relaxed text-ink/85">
+          In the BirthRead system, an arena does not operate in isolation. Its governing energy is routed through whatever other life sector receives its stewardship. Mapping this directional pathway explains why discipline in one domain unexpectedly lifts or constrains outcomes elsewhere.
+        </p>
+      </section>
+
+      <section class="border-l-2 border-accent pl-5 py-1 space-y-1">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-accent">Domain Scope · {meta.shortName}</div>
+        <p class="text-sm leading-relaxed text-ink/90">{meta.tagline}</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="font-serif text-2xl text-ink">Applying Your Exact Coordinates</h2>
+        <p class="text-base leading-relaxed text-ink/85">
+          Generic pattern summaries only describe a single vector. Your live blueprint computes all twelve causal chains, feedback loops, cross-domain alignments, and your active 12-year timing progression against True-Sky Sidereal coordinates.
+        </p>
+      </section>
+    </div>
+
+    <div class="border-t border-ink/15 pt-8 flex flex-wrap gap-3">
+      <a href="/app" class="rounded-sm bg-accent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-white hover:opacity-90 transition">
+        Generate Your Free Blueprint →
+      </a>
+      <a href="/book" class="rounded-sm border border-ink/30 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink hover:border-ink transition">
+        Read Sample Monograph Chapters
+      </a>
+      <a href="/concepts/kaset-domicile-strength" class="px-3 py-2.5 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink">
+        Explore Method Principles
+      </a>
+    </div>
+  </article>
+</MarketingLayout>

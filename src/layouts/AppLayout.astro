@@ -1,0 +1,101 @@
+---
+import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
+import HeadMeta from '../components/HeadMeta.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import LangToggle from '../components/LangToggle.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import AccessBadge from '../components/AccessBadge.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Personal behavioral & timing architecture with transparent causal provenance.',
+} = Astro.props;
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isExplorer = currentPath === '/app' || currentPath.startsWith('/app/chart');
+const isCalendar = currentPath === '/app/transits';
+const isAlliance = currentPath.startsWith('/alliance');
+const isSaved = currentPath === '/app/saved';
+const isBook = currentPath.startsWith('/book');
+const isPricing = currentPath.startsWith('/pricing');
+const navCls = (active: boolean) =>
+  active
+    ? 'text-ink font-semibold underline underline-offset-4 decoration-accent'
+    : 'hover:text-ink transition';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <HeadMeta title={title} description={description} />
+  </head>
+  <body class="min-h-screen antialiased flex flex-col bg-paper text-ink">
+    <a href="#main-content" class="bz-skip-link">Skip to main content</a>
+    <header class="border-b border-ink/15 bg-paper">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4">
+        <a href="/" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <BrandLogo variant="tile" size={30} />
+          <span class="font-serif text-base sm:text-xl tracking-tight text-ink">BirthRead</span>
+        </a>
+        <nav class="flex items-center gap-2 sm:gap-4 text-[10.5px] sm:text-sm text-muted whitespace-nowrap min-w-0" aria-label="Workspace navigation">
+          <a href="/app" aria-current={isExplorer ? 'page' : undefined} class={navCls(isExplorer)}><span class="sm:hidden">Explore</span><span class="hidden sm:inline" data-i18n="nav.explorer">Blueprint Explorer</span></a>
+          <a href="/app/transits" aria-current={isCalendar ? 'page' : undefined} class={navCls(isCalendar)}><span class="sm:hidden">Cal</span><span class="hidden sm:inline" data-i18n="nav.calendar">Calendar</span></a>
+          <a href="/alliance" aria-current={isAlliance ? 'page' : undefined} class={navCls(isAlliance)}><span class="sm:hidden">Pair</span><span class="hidden sm:inline" data-i18n="nav.alliance">Alliance</span></a>
+          <a href="/app/saved" aria-current={isSaved ? 'page' : undefined} class:list={['hidden md:inline', navCls(isSaved)]} data-i18n="nav.saved">Saved</a>
+          <a href="/book" aria-current={isBook ? 'page' : undefined} class={navCls(isBook)}><span class="sm:hidden" data-i18n="nav.bookShort">Book</span><span class="hidden sm:inline" data-i18n="nav.book">Monograph</span></a>
+          <a href="/pricing" aria-current={isPricing ? 'page' : undefined} class={navCls(isPricing)} data-i18n="nav.pricing">Pricing</a>
+          <a href="/account" aria-current={currentPath === '/account' ? 'page' : undefined} class:list={['hidden lg:inline', navCls(currentPath === '/account')]}>Account</a>
+          <div class="hidden lg:inline-flex items-center gap-2 pl-2 border-l border-ink/15">
+            <AccessBadge />
+            <LangToggle compact />
+            <ThemeToggle compact />
+            <button
+              type="button"
+              data-open-cmd
+              class="border border-ink/20 px-2 py-1 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
+              title="Quick Jump (Ctrl+K)"
+            >
+              ⌘K
+            </button>
+          </div>
+        </nav>
+      </div>
+      <!-- Mobile & Tablet Compact Utility Bar -->
+      <div class="lg:hidden border-t border-ink/10 bg-ink/[0.02] px-3 py-1.5 flex items-center justify-between gap-1.5 text-[10px] font-mono">
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/app/saved" aria-current={isSaved ? 'page' : undefined} class={isSaved ? 'text-ink font-semibold underline underline-offset-2' : 'text-muted hover:text-ink'} data-i18n="nav.saved">Saved</a>
+          <a href="/account" aria-current={currentPath === '/account' ? 'page' : undefined} class={currentPath === '/account' ? 'text-ink font-semibold underline underline-offset-2' : 'text-muted hover:text-ink'}>Account</a>
+          <button type="button" data-open-cmd class="border border-ink/20 px-1.5 py-0.5 text-muted hover:text-ink cursor-pointer">⌘K</button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <AccessBadge compact />
+          <LangToggle compact />
+          <ThemeToggle compact />
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-ink/15 py-10 text-xs text-muted bz-safe-bottom">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 sm:flex-row sm:items-center sm:justify-between">
+        <p data-i18n="footer.disclaimer">For personal reflection, educational, and entertainment purposes only — not medical, legal, or financial advice.</p>
+        <div class="flex flex-wrap gap-5">
+          <a href="/app/saved" class="hover:text-ink" data-i18n="footer.saved">Saved Profiles</a>
+          <a href="/account" class="hover:text-ink">Account &amp; Sync</a>
+          <a href="/legal/terms" class="hover:text-ink">Terms</a>
+          <a href="/legal/privacy" class="hover:text-ink">Privacy</a>
+          <a href="/legal/refund" class="hover:text-ink">Refunds</a>
+          <a href="mailto:support@birthread.com" class="hover:text-ink">Support</a>
+        </div>
+      </div>
+    </footer>
+    <CommandPalette />
+  </body>
+</html>

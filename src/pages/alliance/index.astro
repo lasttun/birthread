@@ -1,0 +1,581 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+const allowDemo = Boolean(import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_DEMO_UNLOCK === 'true');
+---
+<AppLayout
+  title="Alliance & Decision Timing Workspace — BirthRead"
+  description="Evaluate co-founder, partner, or team chemistry using Two-Layer Whole-Sign overlay logic, and simulate 90-day forward execution windows with .ics calendar sync."
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <div class="border-b border-ink/15 pb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+      <div class="max-w-2xl space-y-2">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+          Tier 2 · Annual Timing &amp; Alliance Pass ($49/yr)
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl text-ink leading-tight">
+          Alliance Overlay &amp; 90-Day Decision Simulator
+        </h1>
+        <p class="text-sm text-muted leading-relaxed">
+          Evaluate how a co-founder, partner, or executive interacts with your 12-arena blueprint, then scan the next 90 days for launch, collaboration, or major project windows—powered 100% by deterministic code.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div class="inline-flex border border-ink/20 bg-paper p-0.5 text-xs font-mono whitespace-nowrap">
+          <button type="button" id="ws-tab-alliance" class="bg-ink px-3 py-1.5 text-paper cursor-pointer transition">
+            2-Person Alliance
+          </button>
+          <button type="button" id="ws-tab-simulator" class="px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition">
+            Timing Calendar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Profile A Banner -->
+    <div class="border border-ink/15 bg-white/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="font-mono text-ink/80">
+        <span class="uppercase text-accent font-semibold mr-2">Primary Operator (A):</span>
+        <span id="profile-a-summary">Loading primary profile...</span>
+      </div>
+      <a href="/app" class="font-mono text-[11px] underline underline-offset-4 text-muted hover:text-ink">
+        Change Profile A in Explorer →
+      </a>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TWO-PERSON ALLIANCE OVERLAY                                  -->
+    <!-- =================================================================== -->
+    <div id="panel-alliance" class="space-y-8">
+      <form id="alliance-form" class="border border-ink/20 bg-white/75 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-3">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-accent">Counterpart Coordinates (Profile B)</span>
+          <span class="font-mono text-[11px] text-muted">Whole-Sign Overlay + Cross-Chart Pair Audit</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 items-end">
+          <label class="sm:col-span-3 block">
+            <span class="font-mono text-[11px] uppercase text-muted">Relationship Scope</span>
+            <select id="b-context" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none">
+              <option value="cofounder">Co-Founder / Venture</option>
+              <option value="partner">Life Partnership</option>
+              <option value="executive">Executive / Manager</option>
+              <option value="client">Key Client / Advisor</option>
+            </select>
+          </label>
+          <label class="sm:col-span-2 block">
+            <span class="font-mono text-[11px] uppercase text-muted">Label (Name)</span>
+            <input id="b-name" type="text" value="Co-Founder B" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+          </label>
+          <label class="sm:col-span-2 block">
+            <span class="font-mono text-[11px] uppercase text-muted">Birth Date</span>
+            <input id="b-date" type="date" required value="1992-07-14" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+          </label>
+          <label class="sm:col-span-2 block">
+            <span class="font-mono text-[11px] uppercase text-muted">Local Time</span>
+            <input id="b-time" type="time" value="14:30" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:opacity-40" />
+          </label>
+          <label class="sm:col-span-3 block">
+            <span class="font-mono text-[11px] uppercase text-muted">Birth City</span>
+            <input id="b-city" type="text" list="alliance-city-list" required value="Bangkok, Thailand" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+            <datalist id="alliance-city-list"></datalist>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+            <input id="b-unknown-time" type="checkbox" class="rounded-sm border-ink/30 accent-accent" />
+            <span>Counterpart's exact birth time is unknown</span>
+          </label>
+          <button type="submit" class="rounded-sm bg-ink px-5 py-2.5 text-xs font-mono uppercase tracking-wider text-paper hover:bg-ink/90 transition cursor-pointer whitespace-nowrap">
+            Compute Alliance Fit →
+          </button>
+        </div>
+        <div id="alliance-city-warning" class="hidden border-l-2 border-[var(--bz-caution)] bg-[var(--bz-caution-bg)] px-3 py-2 font-mono text-[11px] text-[var(--bz-caution)]"></div>
+      </form>
+
+      <!-- Alliance Results -->
+      <div id="alliance-results" class="space-y-8">
+        <div class="border-b border-ink/15 pb-6 space-y-4">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent" id="al-subtitle">—</div>
+          <h2 id="al-headline" class="font-serif text-3xl text-ink">—</h2>
+
+          <div id="al-metrics" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2"></div>
+        </div>
+
+        <div id="al-preview-section" class="space-y-6"></div>
+
+        <!-- Tier 2 Pass Gate inside Alliance -->
+        <div id="alliance-pass-gate" class="border border-ink/25 bg-white/85 p-6 space-y-4">
+          <div class="space-y-1.5 max-w-[65ch]">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-accent">Annual Timing &amp; Alliance Pass · $49/yr</div>
+            <h3 class="font-serif text-2xl text-ink">Unlock Deep Agreement Dynamics, Conflict Script, Role Matrix &amp; 2-Way Ledger</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Your top compatibility metrics and Part 01 directional activation brief are free to inspect. Unlock the Annual Pass to read Parts 02–04 (~800+ word alliance dossier), the Role Division Matrix, 3 tailored If–Then guardrails, bidirectional house tables, the 90-Day Decision Simulator, and `.ics` calendar exports.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/pricing" class="rounded-sm bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-paper hover:bg-ink/90 transition">
+              Get Annual Pass ($49/yr) →
+            </a>
+            {allowDemo && (
+              <button type="button" id="alliance-demo-unlock" class="rounded-sm border border-ink/30 px-4 py-2.5 font-mono text-xs text-ink hover:border-ink transition cursor-pointer">
+                Preview Locally (Founder Demo)
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div id="alliance-deep-content" class="hidden space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 pb-3">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-accent">Full Alliance Dossier · Parts 02–04 &amp; Operating Matrix</span>
+            <button
+              type="button"
+              id="btn-copy-alliance-md"
+              class="rounded-sm border border-ink/30 px-3 py-1.5 font-mono text-xs text-ink hover:border-ink transition cursor-pointer"
+            >
+              Copy Brief (Notion Markdown)
+            </button>
+          </div>
+
+          <div id="al-deep-sections" class="space-y-6"></div>
+
+          <div id="al-role-matrix" class="space-y-3"></div>
+
+          <div class="space-y-3">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-accent">Joint Operating Guardrails (3 If–Then Rules)</div>
+            <div id="al-rules" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Layer 2 Expandable Overlay Proof -->
+          <div class="border-t border-ink/20 pt-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-widest text-muted">Layer 2 Verification</div>
+              <div id="al-tech-summary" class="font-mono text-xs text-ink/80">—</div>
+            </div>
+            <button type="button" id="toggle-al-ledger" class="rounded-sm border border-ink/25 px-3 py-1.5 font-mono text-xs text-ink hover:border-ink transition cursor-pointer">
+              Inspect Overlay Ledger ↓
+            </button>
+          </div>
+
+          <div id="al-ledger-drawer" class="hidden space-y-6 pt-2">
+            <div id="al-lagna-timing-note" class="border-l-2 border-accent bg-white/75 px-4 py-3 font-mono text-xs text-ink/85 space-y-1"></div>
+
+            <div class="overflow-x-auto border border-ink/15 bg-white/75">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                    <th class="py-2 px-3">Core Linkage</th>
+                    <th class="py-2 px-3">Rulers</th>
+                    <th class="py-2 px-3">Chemistry</th>
+                    <th class="py-2 px-3">Cross-House Placement</th>
+                  </tr>
+                </thead>
+                <tbody id="al-ruler-rows" class="divide-y divide-ink/10"></tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6 overflow-x-auto border border-ink/15 bg-white/75">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                      <th class="py-2 px-3">Profile B Point</th>
+                      <th class="py-2 px-3">Sign</th>
+                      <th class="py-2 px-3">Activates A's Arena</th>
+                    </tr>
+                  </thead>
+                  <tbody id="al-overlay-rows" class="divide-y divide-ink/10"></tbody>
+                </table>
+              </div>
+              <div class="lg:col-span-6 overflow-x-auto border border-ink/15 bg-white/75">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                      <th class="py-2 px-3">Profile A Point</th>
+                      <th class="py-2 px-3">Sign</th>
+                      <th class="py-2 px-3">Activates B's Arena</th>
+                    </tr>
+                  </thead>
+                  <tbody id="al-rev-overlay-rows" class="divide-y divide-ink/10"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-ink/15 bg-white/75">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                    <th class="py-2 px-3">Cross-Chart Pair</th>
+                    <th class="py-2 px-3">Category</th>
+                    <th class="py-2 px-3">Aspect</th>
+                  </tr>
+                </thead>
+                <tbody id="al-pairs-rows" class="divide-y divide-ink/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: INTERACTIVE TIMING CALENDAR & 90-DAY .ICS SYNC               -->
+    <!-- =================================================================== -->
+    <div id="panel-simulator" class="hidden space-y-6">
+      <div id="alliance-calendar-mount" data-allow-demo={allowDemo ? 'true' : 'false'}></div>
+    </div>
+
+    <!-- Pass Upgrade Band -->
+    <div class="border border-ink bg-ink p-6 text-paper flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1 max-w-xl">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-paper/70">Annual Timing &amp; Alliance Pass · $49/yr</div>
+        <h3 class="font-serif text-xl">Includes full $39 Monograph + unlimited overlays &amp; 90-day calendar exports all year.</h3>
+      </div>
+      <a href="/pricing" class="shrink-0 rounded-sm bg-paper px-5 py-2.5 font-mono text-xs uppercase tracking-wider font-medium text-ink hover:bg-paper/90 transition text-center">
+        View Pass Details →
+      </a>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import { computeBirthReadChart } from '../../engine/index';
+  import {
+    allianceToMarkdown,
+    computeAllianceOverlay,
+    type AllianceComparisonResult,
+    type AllianceContext,
+    type AllianceSection,
+  } from '../../engine/siamese/alliance';
+  import { isAnnualPassEntitled, syncEntitlementFromUrl } from '../../lib/entitlement';
+  import { mountTimingCalendar } from '../../lib/mount-timing-calendar';
+  import { loadSavedPrimaryProfile } from '../../lib/saved-profile';
+  import { localTimeToUtcIso } from '../../lib/timezone';
+  import { getPreferredEphemeris } from '../../lib/ephemeris-pref';
+  import { resolveCityFromInput, type CityRecord } from '../../lib/city-resolver';
+  import type { BirthReadChartJSON } from '../../types/chart';
+
+  const allianceGateEl = document.getElementById('alliance-pass-gate');
+  const allianceDeepEl = document.getElementById('alliance-deep-content');
+  const allianceDemoBtn = document.getElementById('alliance-demo-unlock');
+
+  function applyAllianceEntitlement() {
+    const unlocked = isAnnualPassEntitled();
+    allianceDeepEl?.classList.toggle('hidden', !unlocked);
+    allianceGateEl?.classList.toggle('hidden', unlocked);
+  }
+
+  allianceDemoBtn?.addEventListener('click', () => {
+    localStorage.setItem('birthread_demo_unlocked', 'true');
+    localStorage.setItem('birthread_unlocked_tier', 'annual_pass');
+    applyAllianceEntitlement();
+    renderSimulator();
+  });
+
+  applyAllianceEntitlement();
+  syncEntitlementFromUrl().then((tier) => {
+    if (tier) {
+      applyAllianceEntitlement();
+      renderSimulator();
+    }
+  });
+
+  let cities: CityRecord[] = [
+    { name: 'Bangkok', country: 'Thailand', lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' },
+    { name: 'Chiang Mai', country: 'Thailand', lat: 18.7883, lng: 98.9853, tz: 'Asia/Bangkok' },
+  ];
+
+  // Tab switcher
+  const tabAlliance = document.getElementById('ws-tab-alliance')!;
+  const tabSim = document.getElementById('ws-tab-simulator')!;
+  const panelAlliance = document.getElementById('panel-alliance')!;
+  const panelSim = document.getElementById('panel-simulator')!;
+
+  function setWsTab(mode: 'alliance' | 'simulator') {
+    const isAl = mode === 'alliance';
+    panelAlliance.classList.toggle('hidden', !isAl);
+    panelSim.classList.toggle('hidden', isAl);
+    tabAlliance.className = isAl
+      ? 'bg-ink px-3 py-1.5 text-paper cursor-pointer transition'
+      : 'px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition';
+    tabSim.className = !isAl
+      ? 'bg-ink px-3 py-1.5 text-paper cursor-pointer transition'
+      : 'px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition';
+  }
+
+  tabAlliance.addEventListener('click', () => setWsTab('alliance'));
+  tabSim.addEventListener('click', () => setWsTab('simulator'));
+  if (window.location.hash === '#simulator') setWsTab('simulator');
+
+  // Load Profile A cleanly via shared profile loader
+  const loadedA = loadSavedPrimaryProfile();
+  const labelA = loadedA.ownerName;
+  const chartA: BirthReadChartJSON = loadedA.chart;
+
+  const profileASummary = document.getElementById('profile-a-summary');
+  if (profileASummary) profileASummary.textContent = `${labelA} (${loadedA.labelSummary})`;
+
+  const calMountEl = document.getElementById('alliance-calendar-mount')!;
+  const calAllowDemo = calMountEl.getAttribute('data-allow-demo') === 'true';
+  const calendarWidget = mountTimingCalendar(calMountEl, {
+    chart: chartA,
+    ownerName: labelA,
+    isUnlocked: () => isAnnualPassEntitled(),
+    allowDemo: calAllowDemo,
+    onUnlockDemo: () => {
+      localStorage.setItem('birthread_demo_unlocked', 'true');
+      localStorage.setItem('birthread_unlocked_tier', 'annual_pass');
+      applyAllianceEntitlement();
+    },
+  });
+
+  function renderSimulator() {
+    calendarWidget.refresh();
+  }
+
+  // Alliance calculation & UI bindings
+  const bContextEl = document.getElementById('b-context') as HTMLSelectElement;
+  const bNameEl = document.getElementById('b-name') as HTMLInputElement;
+  const bDateEl = document.getElementById('b-date') as HTMLInputElement;
+  const bTimeEl = document.getElementById('b-time') as HTMLInputElement;
+  const bCityEl = document.getElementById('b-city') as HTMLInputElement;
+  const bUnknownEl = document.getElementById('b-unknown-time') as HTMLInputElement;
+  const cityDatalist = document.getElementById('alliance-city-list')!;
+
+  bUnknownEl.addEventListener('change', () => {
+    bTimeEl.disabled = bUnknownEl.checked;
+  });
+
+  // Hydrate Person B if selected from /app/saved Roster
+  try {
+    const savedB = localStorage.getItem('birthread_alliance_b');
+    if (savedB) {
+      const pb = JSON.parse(savedB);
+      if (pb.name) bNameEl.value = pb.name;
+      if (pb.date) bDateEl.value = pb.date;
+      if (pb.time) bTimeEl.value = pb.time;
+      if (pb.city) bCityEl.value = pb.city;
+      bUnknownEl.checked = pb.birthTimeKnown === false;
+      bTimeEl.disabled = bUnknownEl.checked;
+    }
+  } catch {}
+
+  let latestAllianceResult: AllianceComparisonResult | null = null;
+
+  function renderAllianceSectionCard(sec: AllianceSection): string {
+    const parasHtml = sec.paragraphs
+      .map((p) => `<p class="font-serif text-[16px] leading-[1.65] text-ink/90 max-w-[65ch]">${p}</p>`)
+      .join('');
+    return `
+      <article class="border border-ink/15 bg-white/75 p-5 sm:p-6 space-y-4">
+        <div class="space-y-1 border-b border-ink/10 pb-3">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">${sec.kicker}</div>
+          <h3 class="font-serif text-xl sm:text-2xl text-ink">${sec.title}</h3>
+        </div>
+        <div class="space-y-3.5">${parasHtml}</div>
+        <details class="border-t border-ink/10 pt-3 text-xs">
+          <summary class="font-mono text-[11px] text-accent cursor-pointer hover:underline">Trace overlay logic</summary>
+          <p class="mt-2 font-mono text-[11px] text-muted leading-relaxed">${sec.traceNote}</p>
+        </details>
+      </article>`;
+  }
+
+  const bCityWarning = document.getElementById('alliance-city-warning');
+
+  function renderAlliance() {
+    const resolved = resolveCityFromInput(bCityEl.value, cities);
+    const matched = resolved.city;
+    if (bCityWarning) {
+      if (resolved.warning) {
+        bCityWarning.textContent = resolved.warning;
+        bCityWarning.classList.remove('hidden');
+      } else {
+        bCityWarning.classList.add('hidden');
+      }
+    }
+
+    const birthTimeKnown = !bUnknownEl.checked;
+    const timeVal = birthTimeKnown ? bTimeEl.value || '12:00' : '12:00';
+    const utcIso = localTimeToUtcIso(bDateEl.value, timeVal, matched.tz);
+    const chartB = computeBirthReadChart({
+      utcIso,
+      ianaTimezone: matched.tz,
+      latitude: matched.lat,
+      longitude: matched.lng,
+      birthTimeKnown,
+      ephemeris: getPreferredEphemeris(),
+    });
+
+    const result = computeAllianceOverlay(chartA, chartB, {
+      labelA,
+      labelB: bNameEl.value.trim() || 'Counterpart B',
+      context: bContextEl.value as AllianceContext,
+    });
+    latestAllianceResult = result;
+
+    document.getElementById('al-subtitle')!.textContent = result.subtitle;
+    document.getElementById('al-headline')!.textContent = result.headline;
+
+    const metricCards = [
+      ['Strategic Alignment', result.metrics.alignmentScore],
+      ['Execution Synergy', result.metrics.executionScore],
+      ['Friction Resilience', result.metrics.frictionResilience],
+    ] as const;
+
+    document.getElementById('al-metrics')!.innerHTML = metricCards
+      .map(
+        ([title, val]) => `
+        <div class="border border-ink/15 bg-white/75 p-4 space-y-2">
+          <div class="flex items-baseline justify-between">
+            <span class="font-mono text-[11px] uppercase text-muted">${title}</span>
+            <span class="font-mono text-sm font-semibold text-ink">${val}/100</span>
+          </div>
+          <div class="h-1.5 w-full bg-ink/10">
+            <div class="h-1.5 ${val >= 70 ? 'bg-[#2C6A4A]' : val >= 55 ? 'bg-accent' : 'bg-ink/60'}" style="width:${val}%"></div>
+          </div>
+        </div>`
+      )
+      .join('');
+
+    document.getElementById('al-preview-section')!.innerHTML = renderAllianceSectionCard(result.sections[0]);
+    document.getElementById('al-deep-sections')!.innerHTML = result.sections
+      .slice(1)
+      .map(renderAllianceSectionCard)
+      .join('');
+
+    const matrix = result.roleSplitMatrix;
+    document.getElementById('al-role-matrix')!.innerHTML = `
+      <div class="font-mono text-[11px] uppercase tracking-widest text-accent">${matrix.caption}</div>
+      <div class="overflow-x-auto border border-ink/15 bg-white/75">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-ink/20 font-mono text-[10px] sm:text-[11px] uppercase text-muted bg-paper">
+              ${matrix.headers.map((h) => `<th class="py-2.5 px-3 sm:px-4">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink/10">
+            ${matrix.rows
+              .map(
+                (row) => `
+              <tr>
+                ${row
+                  .map(
+                    (c, idx) =>
+                      `<td class="py-2.5 px-3 sm:px-4 align-top ${idx === 0 ? 'font-mono text-xs font-semibold text-ink' : 'text-ink/85 leading-relaxed'}">${c}</td>`
+                  )
+                  .join('')}
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    document.getElementById('al-rules')!.innerHTML = result.ifThenRules
+      .map(
+        (r) => `
+        <div class="border-l-2 border-ink bg-white/75 px-4 py-3.5 space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-accent">If–Then Collaboration Rule</div>
+          <p class="text-sm leading-relaxed text-ink"><strong>If</strong> ${r.trigger}, <strong>then</strong> ${r.action}.</p>
+          <p class="font-mono text-[11px] text-muted">${r.rationale}</p>
+        </div>`
+      )
+      .join('');
+
+    document.getElementById('al-tech-summary')!.textContent = result.technicalLedger.summaryLine;
+    document.getElementById('al-lagna-timing-note')!.innerHTML = `
+      <div><strong>Lagna Sync:</strong> ${result.technicalLedger.lagnaVectorNote}</div>
+      <div><strong>Cycle Sync:</strong> ${result.technicalLedger.dualTimingNote}</div>
+    `;
+    document.getElementById('al-ruler-rows')!.innerHTML =
+      result.technicalLedger.coreRulerRows.length > 0
+        ? result.technicalLedger.coreRulerRows
+            .map(
+              (r) => `
+            <tr>
+              <td class="py-2 px-3 font-mono font-semibold text-ink">${r.linkageTitle}</td>
+              <td class="py-2 px-3 font-mono text-ink/85">${r.rulers}</td>
+              <td class="py-2 px-3 text-accent">${r.chemistry}</td>
+              <td class="py-2 px-3 font-mono text-muted">${r.crossHouseNote}</td>
+            </tr>`
+            )
+            .join('')
+        : `<tr><td colspan="4" class="py-3 px-3 font-mono text-muted">Core house rulers require exact birth times on both profiles.</td></tr>`;
+
+    document.getElementById('al-overlay-rows')!.innerHTML = result.technicalLedger.overlayRows
+      .map(
+        (row) => `
+        <tr>
+          <td class="py-2 px-3 font-mono font-semibold text-ink">${row.planetLabel}</td>
+          <td class="py-2 px-3 text-muted">${row.signLabel}</td>
+          <td class="py-2 px-3 font-mono text-ink/85">${row.landsInArena}</td>
+        </tr>`
+      )
+      .join('');
+
+    document.getElementById('al-rev-overlay-rows')!.innerHTML =
+      result.technicalLedger.reverseOverlayRows.length > 0
+        ? result.technicalLedger.reverseOverlayRows
+            .map(
+              (row) => `
+            <tr>
+              <td class="py-2 px-3 font-mono font-semibold text-ink">${row.planetLabel}</td>
+              <td class="py-2 px-3 text-muted">${row.signLabel}</td>
+              <td class="py-2 px-3 font-mono text-ink/85">${row.landsInArena}</td>
+            </tr>`
+            )
+            .join('')
+        : `<tr><td colspan="3" class="py-3 px-3 font-mono text-muted">Counterpart birth time unknown — reverse house overlay omitted.</td></tr>`;
+
+    document.getElementById('al-pairs-rows')!.innerHTML =
+      result.technicalLedger.crossPairRows.length > 0
+        ? result.technicalLedger.crossPairRows
+            .map(
+              (p) => `
+            <tr>
+              <td class="py-2 px-3 font-mono text-ink">${p.pairLabel}</td>
+              <td class="py-2 px-3 text-accent">${p.category}</td>
+              <td class="py-2 px-3 font-mono text-muted">${p.aspect}</td>
+            </tr>`
+            )
+            .join('')
+        : `<tr><td colspan="3" class="py-4 px-3 text-muted font-mono">No cross-chart planetary pairs inside major aspects.</td></tr>`;
+  }
+
+  document.getElementById('toggle-al-ledger')?.addEventListener('click', () => {
+    const drawer = document.getElementById('al-ledger-drawer')!;
+    const btn = document.getElementById('toggle-al-ledger')!;
+    const hidden = drawer.classList.toggle('hidden');
+    btn.textContent = hidden ? 'Inspect Overlay Ledger ↓' : 'Hide Overlay Ledger ↑';
+  });
+
+  document.getElementById('alliance-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    renderAlliance();
+  });
+
+  const copyAlMdBtn = document.getElementById('btn-copy-alliance-md');
+  copyAlMdBtn?.addEventListener('click', async () => {
+    if (!latestAllianceResult || !isAnnualPassEntitled()) return;
+    const md = allianceToMarkdown(latestAllianceResult);
+    try {
+      await navigator.clipboard.writeText(md);
+      copyAlMdBtn.textContent = 'Copied Brief ✓';
+      setTimeout(() => (copyAlMdBtn.textContent = 'Copy Brief (Notion Markdown)'), 2500);
+    } catch {
+      copyAlMdBtn.textContent = 'Clipboard blocked';
+    }
+  });
+
+  fetch('/data/cities.json')
+    .then((r) => r.json())
+    .then((data: CityRecord[]) => {
+      cities = data;
+      cityDatalist.innerHTML = cities.map((c) => `<option value="${c.name}, ${c.country}"></option>`).join('');
+      renderAlliance();
+    });
+</script>

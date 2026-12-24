@@ -1,0 +1,410 @@
+---
+import WebbookLayout from '../../layouts/WebbookLayout.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import RuleBlock from '../../components/webbook/RuleBlock.astro';
+import PaywallGate from '../../components/webbook/PaywallGate.astro';
+import { computeBirthReadChart } from '../../engine/index';
+import { buildMonograph } from '../../engine/book/monograph';
+import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+import {
+  renderCausalChainSvg,
+  render12YearHorizonSvg,
+} from '../../lib/render-timing-diagrams';
+
+const defaultChart = computeBirthReadChart({
+  utcIso: '1991-02-20T12:58:00Z',
+  ianaTimezone: 'Asia/Bangkok',
+  latitude: 18.7883,
+  longitude: 98.9853,
+  birthTimeKnown: true,
+  ageYears: 35,
+  transitDateIso: '2026-12-16T17:00:00Z',
+});
+const defaultMonograph = buildMonograph(defaultChart);
+const frontispieceSvg = renderDuangEPaeSvg(defaultChart, 1, { secularLabels: true });
+const auditWheelSvg = renderDuangEPaeSvg(defaultChart, 1, { secularLabels: false });
+---
+<WebbookLayout title="Complete Print Edition — BirthRead Operating Monograph">
+  <section class="mx-auto max-w-5xl px-6 py-10 sm:py-14 space-y-12">
+    <div class="no-print border border-ink/15 bg-white/70 p-4 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div>
+        <span id="full-profile-badge" class="text-ink">Specimen Complete Edition · 1991-02-20 · Chiang Mai</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/book" class="text-muted underline underline-offset-4 hover:text-ink">← Table of Contents</a>
+        <button
+          type="button"
+          id="btn-copy-markdown"
+          class="rounded-sm border border-ink/30 px-3 py-1.5 text-ink hover:border-ink transition cursor-pointer"
+        >
+          Copy Markdown (Notion)
+        </button>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="rounded-sm bg-ink px-3.5 py-1.5 text-paper hover:bg-ink/90 transition cursor-pointer"
+        >
+          Export / Print Complete PDF
+        </button>
+      </div>
+      <div class="w-full border-t border-ink/10 pt-2 text-[10.5px] text-muted flex flex-wrap justify-between gap-2">
+        <span>PDF Tip: In the print dialog, choose <strong>Save as PDF</strong> and disable <em>Headers &amp; footers</em> for a clean book layout (iOS Safari: Share → Print → pinch out → Save to Files).</span>
+      </div>
+    </div>
+
+    <!-- Paywall Gate for Complete Dossier -->
+    <div id="full-paywall-mount">
+      <PaywallGate chapterNumber={5} chapterTitle="Complete 5-Chapter Executive Dossier + Appendix A" />
+    </div>
+
+    <!-- Complete Printable Dossier -->
+    <div id="full-dossier-body" class="hidden space-y-16">
+      <!-- Dedicated Cover Page -->
+      <header class="border-t-3 border-t-ink border-b-2 border-ink pt-8 pb-14 space-y-8">
+        <div class="flex items-center gap-3.5">
+          <BrandLogo variant="plum" size={52} />
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+            BirthRead Monograph Series · Complete Executive Dossier
+          </div>
+        </div>
+        <h1 id="full-title" class="font-serif text-4xl sm:text-5xl leading-[1.1] text-ink">
+          {defaultMonograph.title}
+        </h1>
+        <p id="full-subtitle" class="font-serif text-2xl text-muted">
+          {defaultMonograph.subtitle}
+        </p>
+        <div id="full-prepared-for" class="border-y border-ink/20 py-4 font-mono text-xs text-ink">
+          {defaultMonograph.metaLine}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-8 items-center pt-4">
+          <div id="full-frontispiece-svg" class="sm:col-span-6" set:html={frontispieceSvg} />
+          <div class="sm:col-span-6 space-y-3">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-muted">Contents</div>
+            <ol id="full-toc-list" class="space-y-2 text-sm border-t border-ink/15 pt-3">
+              {defaultMonograph.chapters.map((ch) => (
+                <li class="flex justify-between gap-3">
+                  <span class="font-serif text-ink">0{ch.number}. {ch.title}</span>
+                  <span class="font-mono text-[11px] text-muted">CH.0{ch.number}</span>
+                </li>
+              ))}
+              <li class="flex justify-between gap-3 pt-1 border-t border-ink/10">
+                <span class="font-serif text-ink">Appendix A. Astronomical &amp; Structural Audit</span>
+                <span class="font-mono text-[11px] text-muted">APP.A</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </header>
+
+      <!-- All 5 Chapters -->
+      <div id="full-chapters-mount" class="space-y-16">
+        {defaultMonograph.chapters.map((ch) => (
+          <article class="print-break-before space-y-10">
+            <header class="border-b border-ink/20 pb-6 space-y-2 max-w-[65ch]">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-accent">{ch.kicker}</div>
+              <h2 class="font-serif text-3xl text-ink">{ch.title}</h2>
+              <p class="text-base text-muted">{ch.subtitle}</p>
+            </header>
+
+            <figure class="print-avoid-break grid grid-cols-1 sm:grid-cols-12 gap-6 items-center border border-ink/15 bg-white/60 p-5">
+              <div class="sm:col-span-6" set:html={renderDuangEPaeSvg(defaultChart, ch.highlightHouse, { secularLabels: true })} />
+              <figcaption class="sm:col-span-6 space-y-1.5 text-xs">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-accent">Plate 0{ch.number}</div>
+                <p class="font-serif text-base text-ink">{ch.plateCaption}</p>
+              </figcaption>
+            </figure>
+
+            <div class="space-y-10">
+              {ch.sections.map((sec) => (
+                <RuleBlock section={sec} />
+              ))}
+            </div>
+
+            {ch.number === 2 && (
+              <div class="print-avoid-break" set:html={renderCausalChainSvg(defaultChart, 1)} />
+            )}
+            {ch.number === 4 && (
+              <div class="print-avoid-break" set:html={render12YearHorizonSvg(defaultChart)} />
+            )}
+
+            {ch.summaryTable && (
+              <div class="print-avoid-break border-t border-ink/20 pt-8 space-y-4">
+                <div class="font-mono text-[11px] uppercase tracking-widest text-accent">{ch.summaryTable.caption}</div>
+                <div class="overflow-x-auto border border-ink/15 bg-white/75">
+                  <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr class="border-b border-ink/20 font-mono text-[11px] uppercase text-muted bg-paper">
+                        {ch.summaryTable.headers.map((h) => <th class="py-3 px-4">{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/10">
+                      {ch.summaryTable.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, idx) => (
+                            <td class={`py-3 px-4 align-top ${idx === 0 ? 'font-mono text-xs font-semibold text-ink whitespace-nowrap' : 'text-ink/85 leading-relaxed'}`}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {ch.secondaryTable && (
+              <div class="print-avoid-break border-t border-ink/20 pt-8 space-y-4">
+                <div class="font-mono text-[11px] uppercase tracking-widest text-accent">{ch.secondaryTable.caption}</div>
+                <div class="overflow-x-auto border border-ink/15 bg-white/75">
+                  <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr class="border-b border-ink/20 font-mono text-[11px] uppercase text-muted bg-paper">
+                        {ch.secondaryTable.headers.map((h) => <th class="py-3 px-4">{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/10">
+                      {ch.secondaryTable.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, idx) => (
+                            <td class={`py-3 px-4 align-top ${idx === 0 ? 'font-mono text-xs font-semibold text-ink whitespace-nowrap' : 'text-ink/85 leading-relaxed'}`}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <!-- Appendix A: Astronomical & Structural Audit -->
+      <section id="full-appendix-mount" class="print-break-before border-t-2 border-ink pt-10 space-y-8">
+        <header class="space-y-2">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">Verification Ledger</div>
+          <h2 class="font-serif text-3xl text-ink">{defaultMonograph.appendix.title}</h2>
+          <p class="text-sm text-muted">{defaultMonograph.appendix.subtitle}</p>
+          <p id="app-coords-line" class="font-mono text-xs text-ink/80 pt-2">{defaultMonograph.appendix.coordinatesLine}</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div id="app-wheel-svg" class="lg:col-span-5 border border-ink/15 bg-white/70 p-4" set:html={auditWheelSvg} />
+          <div class="lg:col-span-7 space-y-6">
+            <div class="overflow-x-auto border border-ink/15 bg-white/75">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                    <th class="py-2 px-3">Point</th><th class="py-2 px-3">Sign</th><th class="py-2 px-3">Degree</th><th class="py-2 px-3">House</th><th class="py-2 px-3">Motion</th><th class="py-2 px-3">Dignity</th>
+                  </tr>
+                </thead>
+                <tbody id="app-ephem-rows" class="divide-y divide-ink/10">
+                  {defaultMonograph.appendix.ephemerisRows.map((row) => (
+                    <tr>{row.map((c) => <td class="py-2 px-3 font-mono">{c}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div id="app-exchanges-line" class="font-mono text-xs text-ink/80 border-l-2 border-accent pl-3">
+              Exchange Loops: {defaultMonograph.appendix.exchangesSummary}
+            </div>
+          </div>
+        </div>
+
+        <div class="print-avoid-break space-y-3 pt-4">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">12-Arena Dispositor &amp; Causal Chain Audit</div>
+          <div class="overflow-x-auto border border-ink/15 bg-white/75">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-ink/20 font-mono text-[10px] uppercase text-muted bg-paper">
+                  <th class="py-2 px-3">Origin Arena</th><th class="py-2 px-3">Dispositor Chain</th><th class="py-2 px-3">Terminal Settlement</th>
+                </tr>
+              </thead>
+              <tbody id="app-chain-rows" class="divide-y divide-ink/10">
+                {defaultMonograph.appendix.chainRows.map((row) => (
+                  <tr>
+                    {row.map((c, idx) => (
+                      <td class={`py-2 px-3 font-mono ${idx === 0 ? 'font-semibold text-ink' : 'text-ink/85'}`}>{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</WebbookLayout>
+
+<script>
+  import { computeBirthReadChart } from '../../engine/index';
+  import { buildMonograph, monographToMarkdown } from '../../engine/book/monograph';
+  import {
+    isBirthTimeUnknownSaved,
+    isMonographEntitled,
+    syncEntitlementFromUrl,
+  } from '../../lib/entitlement';
+  import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+import {
+  renderCausalChainSvg,
+  render12YearHorizonSvg,
+} from '../../lib/render-timing-diagrams';
+  import { renderMonographSectionHtml, renderMonographTableHtml } from '../../lib/render-monograph-html';
+  import { getPreferredEphemeris } from '../../lib/ephemeris-pref';
+  import { hydrateBlueprintFromUrl } from '../../lib/profile-sync';
+
+  const dossierBody = document.getElementById('full-dossier-body');
+  const paywallMount = document.getElementById('full-paywall-mount');
+  const demoBtn = document.getElementById('demo-unlock-btn');
+  const unknownWarn = document.getElementById('paywall-unknown-time-warning');
+
+  hydrateBlueprintFromUrl();
+  if (isBirthTimeUnknownSaved()) {
+    unknownWarn?.classList.remove('hidden');
+  }
+
+  function applyUnlockState() {
+    if (isMonographEntitled()) {
+      dossierBody?.classList.remove('hidden');
+      paywallMount?.classList.add('hidden');
+    }
+  }
+
+  demoBtn?.addEventListener('click', () => {
+    localStorage.setItem('birthread_demo_unlocked', 'true');
+    applyUnlockState();
+  });
+
+  applyUnlockState();
+  syncEntitlementFromUrl().then((tier) => {
+    if (tier) applyUnlockState();
+  });
+
+  const saved = localStorage.getItem('birthread_guest_input');
+  const ownerName = localStorage.getItem('birthread_owner_name') || '';
+
+  const ephemeris = getPreferredEphemeris();
+  let chartInput = {
+    utcIso: '1991-02-20T12:58:00Z',
+    ianaTimezone: 'Asia/Bangkok',
+    latitude: 18.7883,
+    longitude: 98.9853,
+    birthTimeKnown: true,
+    ageYears: 35 as number | undefined,
+    transitDateIso: '2026-12-16T17:00:00Z' as string | undefined,
+    ephemeris,
+  };
+
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.utcIso && typeof parsed.latitude === 'number') {
+        chartInput = {
+          utcIso: parsed.utcIso,
+          ianaTimezone: parsed.ianaTimezone || 'UTC',
+          latitude: parsed.latitude,
+          longitude: parsed.longitude,
+          birthTimeKnown: parsed.birthTimeKnown !== false,
+          ageYears: undefined,
+          transitDateIso: undefined,
+          ephemeris,
+        };
+        const badge = document.getElementById('full-profile-badge');
+        if (badge) {
+          badge.textContent = `Personalized Complete Edition · ${ownerName ? `${ownerName} · ` : ''}${parsed.date ?? ''} · ${parsed.city ?? ''}`;
+        }
+      }
+    } catch {}
+  }
+
+  const chart = computeBirthReadChart(chartInput);
+  const monograph = buildMonograph(chart, { ownerName });
+
+  const titleEl = document.getElementById('full-title');
+  const subEl = document.getElementById('full-subtitle');
+  const prepEl = document.getElementById('full-prepared-for');
+  const frontSvg = document.getElementById('full-frontispiece-svg');
+  const chaptersMount = document.getElementById('full-chapters-mount');
+  const coordsLine = document.getElementById('app-coords-line');
+  const wheelSvg = document.getElementById('app-wheel-svg');
+  const ephemRows = document.getElementById('app-ephem-rows');
+  const exLine = document.getElementById('app-exchanges-line');
+  const chainRows = document.getElementById('app-chain-rows');
+
+  if (titleEl) titleEl.textContent = monograph.title;
+  if (subEl) subEl.textContent = monograph.subtitle;
+  if (prepEl) prepEl.textContent = monograph.metaLine;
+  if (frontSvg) frontSvg.innerHTML = renderDuangEPaeSvg(chart, chart.ascendant ? 1 : null, { secularLabels: true });
+
+  if (chaptersMount) {
+    chaptersMount.innerHTML = monograph.chapters
+      .map((ch) => {
+        const plateSvg = renderDuangEPaeSvg(chart, ch.highlightHouse, { secularLabels: true });
+        const dataDiagramSvg =
+          ch.number === 2
+            ? renderCausalChainSvg(chart, 1)
+            : ch.number === 4
+            ? render12YearHorizonSvg(chart)
+            : '';
+        const secsHtml = ch.sections.map(renderMonographSectionHtml).join('');
+        const t1 = ch.summaryTable ? renderMonographTableHtml(ch.summaryTable) : '';
+        const t2 = ch.secondaryTable ? renderMonographTableHtml(ch.secondaryTable) : '';
+        return `
+          <article class="print-break-before space-y-10">
+            <header class="border-b border-ink/20 pb-6 space-y-2 max-w-[65ch]">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-accent">${ch.kicker}</div>
+              <h2 class="font-serif text-3xl text-ink">${ch.title}</h2>
+              <p class="text-base text-muted">${ch.subtitle}</p>
+            </header>
+            <figure class="print-avoid-break grid grid-cols-1 sm:grid-cols-12 gap-6 items-center border border-ink/15 bg-white/60 p-5">
+              <div class="sm:col-span-6">${plateSvg}</div>
+              <figcaption class="sm:col-span-6 space-y-1.5 text-xs">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-accent">Plate 0${ch.number}</div>
+                <p class="font-serif text-base text-ink">${ch.plateCaption}</p>
+              </figcaption>
+            </figure>
+            <div class="space-y-10">${secsHtml}</div>
+            ${dataDiagramSvg ? `<div class="print-avoid-break">${dataDiagramSvg}</div>` : ''}
+            ${t1}${t2}
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  if (coordsLine) coordsLine.textContent = monograph.appendix.coordinatesLine;
+  if (wheelSvg) wheelSvg.innerHTML = renderDuangEPaeSvg(chart, chart.ascendant ? 1 : null, { secularLabels: false });
+  if (ephemRows) {
+    ephemRows.innerHTML = monograph.appendix.ephemerisRows
+      .map((row) => `<tr>${row.map((c) => `<td class="py-2 px-3 font-mono">${c}</td>`).join('')}</tr>`)
+      .join('');
+  }
+  if (exLine) exLine.textContent = `Exchange Loops: ${monograph.appendix.exchangesSummary}`;
+  if (chainRows) {
+    chainRows.innerHTML = monograph.appendix.chainRows
+      .map(
+        (row) =>
+          `<tr>${row
+            .map((c, idx) => `<td class="py-2 px-3 font-mono ${idx === 0 ? 'font-semibold text-ink' : 'text-ink/85'}">${c}</td>`)
+            .join('')}</tr>`
+      )
+      .join('');
+  }
+
+  const copyMdBtn = document.getElementById('btn-copy-markdown');
+  copyMdBtn?.addEventListener('click', async () => {
+    if (!isMonographEntitled()) {
+      copyMdBtn.textContent = 'Unlock Full Edition First';
+      setTimeout(() => (copyMdBtn.textContent = 'Copy Markdown (Notion)'), 2000);
+      return;
+    }
+    const md = monographToMarkdown(monograph);
+    try {
+      await navigator.clipboard.writeText(md);
+      copyMdBtn.textContent = 'Copied Markdown ✓';
+      setTimeout(() => (copyMdBtn.textContent = 'Copy Markdown (Notion)'), 2500);
+    } catch {
+      copyMdBtn.textContent = 'Clipboard blocked';
+    }
+  });
+</script>

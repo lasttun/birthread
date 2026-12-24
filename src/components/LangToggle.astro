@@ -1,0 +1,65 @@
+---
+import { ENABLE_THAI_UI } from '../lib/i18n';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+{ENABLE_THAI_UI && (
+<div
+  class:list={[
+    'inline-flex border border-ink/20 bg-paper p-0.5 font-mono',
+    compact ? 'text-[10px]' : 'text-[10px]',
+  ]}
+  role="group"
+  aria-label="Language setting"
+>
+  <button
+    type="button"
+    data-set-lang="en"
+    class="px-2 py-1 bg-ink text-paper font-semibold cursor-pointer transition-colors duration-150"
+    title="Switch to English"
+  >
+    EN
+  </button>
+  <button
+    type="button"
+    data-set-lang="th"
+    class="px-2 py-1 text-muted hover:text-ink cursor-pointer transition-colors duration-150"
+    title="สลับเป็นภาษาไทย"
+  >
+    ไทย
+  </button>
+</div>
+)}
+
+<script>
+  import { applyDomI18n, getPreferredLang, setPreferredLang, type UiLang } from '../lib/i18n';
+
+  function syncLangButtons() {
+    const active = getPreferredLang();
+    document.querySelectorAll('[data-set-lang]').forEach((el) => {
+      const match = el.getAttribute('data-set-lang') === active;
+      el.setAttribute('aria-pressed', match ? 'true' : 'false');
+      el.className = match
+        ? 'px-2 py-1 bg-ink text-paper font-semibold cursor-pointer transition-colors duration-150'
+        : 'px-2 py-1 text-muted hover:text-ink cursor-pointer transition-colors duration-150';
+    });
+  }
+
+  if (!(window as unknown as Record<string, boolean>).__birthreadLangInit) {
+    (window as unknown as Record<string, boolean>).__birthreadLangInit = true;
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement)?.closest('[data-set-lang]');
+      if (!target) return;
+      const lang = (target.getAttribute('data-set-lang') as UiLang) || 'en';
+      setPreferredLang(lang);
+      syncLangButtons();
+    });
+    window.addEventListener('birthread-lang-change', syncLangButtons);
+  }
+
+  const initialLang = getPreferredLang();
+  applyDomI18n(initialLang);
+  syncLangButtons();
+</script>

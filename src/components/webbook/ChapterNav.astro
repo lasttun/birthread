@@ -1,0 +1,38 @@
+﻿---
+import type { MonographChapter } from '../../engine/book/monograph';
+
+interface Props {
+  chapters: MonographChapter[];
+  activeChapterNumber?: number;
+  unlocked?: boolean;
+}
+
+const { chapters, activeChapterNumber, unlocked = false } = Astro.props;
+---
+<aside class="no-print border-t border-ink/20 pt-4 space-y-4">
+  <div class="font-mono text-[11px] uppercase tracking-widest text-muted">Table of Contents</div>
+  <nav class="divide-y divide-ink/10 border-y border-ink/15">
+    {chapters.map((ch) => {
+      const isActive = ch.number === activeChapterNumber;
+      const isAccessible = ch.isFreePreview || unlocked;
+      return (
+        <a
+          href={`/book/${ch.slug}`}
+          class={`block py-3 px-2.5 transition ${
+            isActive
+              ? 'bg-ink text-paper'
+              : 'text-ink hover:bg-white/70'
+          }`}
+        >
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
+            <span class={isActive ? 'text-paper/75' : 'text-accent'}>CH.0{ch.number}</span>
+            <span class={isActive ? 'text-paper/75' : 'text-muted'}>
+              {ch.isFreePreview ? 'Free' : isAccessible ? 'Unlocked' : 'Preview'}
+            </span>
+          </div>
+          <div class="mt-0.5 font-serif text-sm leading-snug">{ch.title}</div>
+        </a>
+      );
+    })}
+  </nav>
+</aside>

@@ -1,0 +1,60 @@
+﻿---
+interface Props {
+  chapterNumber: number;
+  chapterTitle: string;
+}
+
+const { chapterNumber, chapterTitle } = Astro.props;
+const allowDemo = Boolean(import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_DEMO_UNLOCK === 'true');
+---
+<div class="no-print border border-ink/25 bg-white/85 p-6 sm:p-8 space-y-5">
+  <div class="space-y-2 max-w-[62ch]">
+    <div id="paywall-eyebrow" class="font-mono text-[11px] uppercase tracking-widest text-accent">
+      Full Monograph Edition · Chapters 02–05 · No Account Required
+    </div>
+    <h2 class="font-serif text-2xl sm:text-3xl text-ink">
+      Unlock Chapter 0{chapterNumber}: {chapterTitle}
+    </h2>
+    <p id="paywall-compiled-notice" class="text-sm leading-relaxed text-muted">
+      Chapter 01 is free to read on your own birth coordinates. Unlock the complete 5-chapter Personal Operating Monograph ($39 one-time, zero login) to access multi-hop capital &amp; career chains, partnership trade-off analysis, the 12-year forward timing table, and print-ready PDF export.
+    </p>
+    <ul id="paywall-proof-bullets" class="pt-1 space-y-1.5 text-xs text-ink/85 list-disc pl-4"></ul>
+  </div>
+
+  <div id="paywall-unknown-time-warning" class="hidden border-l-2 border-accent bg-accent/5 px-4 py-3 text-xs text-ink space-y-1">
+    <div class="font-mono uppercase tracking-wider text-accent font-semibold">Exact Birth Time Required</div>
+    <p class="leading-relaxed text-ink/85">
+      Your saved profile does not include an exact birth hour. Because Chapters 02–05 rely on verified 12-arena routing, please <a href="/app" class="underline font-semibold text-ink">add your birth time in Blueprint Explorer</a> before purchasing the full Monograph.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 pt-1">
+    <a
+      href="/pricing"
+      id="paywall-unlock-link"
+      class="rounded-sm bg-ink px-5 py-3 font-mono text-xs uppercase tracking-wider text-paper hover:bg-ink/90 transition"
+    >
+      Unlock Full Monograph ($39 Guest) →
+    </a>
+    <a
+      href="/pricing"
+      id="paywall-member-link"
+      class="rounded-sm border border-accent/40 px-4 py-3 font-mono text-xs text-accent hover:bg-accent/5 transition"
+    >
+      Or +$10/yr ($49/yr Member Pass + Daily Calendar) →
+    </a>
+    {allowDemo && (
+      <button
+        type="button"
+        id="demo-unlock-btn"
+        class="rounded-sm border border-ink/30 px-4 py-3 font-mono text-xs text-ink hover:border-ink transition cursor-pointer"
+      >
+        Preview Locally (Founder Demo)
+      </button>
+    )}
+  </div>
+
+  <p class="font-mono text-[11px] text-muted">
+    Zero account required for $39 Guest Edition · 14-day satisfaction guarantee · Cross-device recovery link included
+  </p>
+</div>

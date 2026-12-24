@@ -1,0 +1,374 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+---
+<MarketingLayout
+  title="Pricing — BirthRead"
+  description="Start free with your 12-arena Behavioral & Timing Blueprint, unlock your 5-chapter Monograph ($39 one-time), or get the Annual Timing & Alliance Pass ($49/yr)."
+  canonicalPath="/pricing"
+>
+  <section class="mx-auto max-w-5xl px-6 py-16 sm:py-20 space-y-8">
+    <div class="max-w-2xl space-y-3 border-b border-ink/15 pb-8">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="price.kicker">Simple, Honest Pricing</p>
+      <h1 class="font-serif text-4xl text-ink" data-i18n="price.title">Start free. Own your manual permanently—or add year-round alliance &amp; timing tools.</h1>
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        Every calculation runs on our deterministic zero-hallucination engine with full causal traceability. No artificial monthly drip subscriptions—your operating cycle shifts annually on your birthday, so our pass follows real cadence.
+      </p>
+      <p class="font-mono text-[11px] text-muted/90">
+        100% automated software for personal reflection, education, and entertainment — no live human consultations or predictive claims.
+      </p>
+    </div>
+
+    <div id="pricing-unknown-guard" class="hidden border-l-2 border-accent bg-white/85 px-4 py-3 text-xs text-ink space-y-1">
+      <div class="font-mono uppercase tracking-wider text-accent font-semibold">Saved Profile Notice · Exact Birth Time Pending</div>
+      <p class="text-ink/85 leading-relaxed">
+        Your currently saved profile in Blueprint Explorer does not specify an exact birth hour. Because the $39 Personal Monograph and $49/yr Alliance Pass require verified 12-arena boundaries, please <a href="/app" class="underline font-semibold text-ink">enter your exact birth time first</a> before checking out.
+      </p>
+    </div>
+
+    <div id="pricing-status-banner" class="hidden border border-accent/40 bg-white/80 px-4 py-3 text-xs font-mono text-ink"></div>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <!-- Tier 0 -->
+      <div id="tier-card-free" class="border border-ink/20 bg-white/50 p-6 flex flex-col justify-between space-y-6 transition">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Tier 0 · Free Forever</span>
+            <span id="tier-pill-free" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-ink/20 text-muted">Current</span>
+          </div>
+          <h2 class="font-serif text-2xl text-ink">Blueprint Explorer</h2>
+          <div class="font-serif text-3xl text-ink tabular-nums">$0</div>
+          <ul class="space-y-2 text-sm text-muted pt-3 border-t border-ink/10">
+            <li>• All 12 Life Arenas behavioral breakdown</li>
+            <li>• Inline Trace Logic causal derivation</li>
+            <li>• Interactive 12-sector geometric wheel</li>
+            <li>• Chapter 01 of your Personal Monograph</li>
+          </ul>
+        </div>
+        <a href="/app" class="block w-full rounded-sm border border-ink/30 py-2.5 text-center text-sm font-medium text-ink hover:border-ink transition">
+          Generate Free Blueprint
+        </a>
+      </div>
+
+      <!-- Tier 1 -->
+      <div id="tier-card-monograph" class="border-2 border-accent bg-white p-6 flex flex-col justify-between space-y-6 transition">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Tier 1 · Complete Ownership</span>
+            <span id="tier-pill-monograph" class="hidden font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold"></span>
+          </div>
+          <h2 class="font-serif text-2xl text-ink">Personal Monograph</h2>
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif text-3xl text-ink tabular-nums">$39</span>
+            <span class="font-mono text-xs text-muted">one-time · no auto-renewal</span>
+          </div>
+          <ul class="space-y-2 text-sm text-ink/85 pt-3 border-t border-ink/10">
+            <li>• Complete 5-chapter Executive Dossier (all 12 arenas)</li>
+            <li>• Work &amp; Resource Fit &amp; Alliance/Conflict matrices</li>
+            <li>• Complete 12-year forward operational roadmap</li>
+            <li>• 90-day protocol, 8 If–Then rules &amp; Appendix A audit</li>
+            <li>• Personalized Cover + Print-ready PDF edition</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <button
+            type="button"
+            id="checkout-monograph"
+            class="block w-full rounded-sm bg-ink py-2.5 text-center text-sm font-medium text-paper hover:bg-ink/90 transition cursor-pointer"
+          >
+            Unlock Monograph ($39) →
+          </button>
+          <a href="/book" class="block text-center font-mono text-[11px] text-muted hover:text-ink underline underline-offset-4">
+            Preview Chapter 01 First
+          </a>
+        </div>
+      </div>
+
+      <!-- Tier 2 -->
+      <div id="tier-card-annual" class="border border-ink/20 bg-white/75 p-6 flex flex-col justify-between space-y-6 transition">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Tier 2 · Decision Workspace</span>
+            <span id="tier-pill-annual" class="hidden font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold"></span>
+          </div>
+          <h2 class="font-serif text-2xl text-ink">Timing &amp; Alliance Pass</h2>
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif text-3xl text-ink tabular-nums">$49</span>
+            <span class="font-mono text-xs text-muted">/ year · ~$4.08/mo</span>
+          </div>
+          <p class="font-mono text-[10px] text-muted">Cancel anytime before renewal. Includes Monograph + yearly cycle reset.</p>
+          <ul class="space-y-2 text-sm text-ink/85 pt-3 border-t border-ink/10">
+            <li>• Everything in the $39 Personal Monograph</li>
+            <li>• Unlimited 2-person Co-Founder &amp; Partner Overlays</li>
+            <li>• 90-day Forward Date Simulator (Launch / Collaboration / Milestones)</li>
+            <li>• One-click `.ics` Calendar Export (Google &amp; Apple)</li>
+            <li>• Annual birthday cycle reset addendum</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <button
+            type="button"
+            id="checkout-annual"
+            class="block w-full rounded-sm border border-ink bg-paper py-2.5 text-center text-sm font-medium text-ink hover:bg-ink hover:text-paper transition cursor-pointer"
+          >
+            Get Annual Pass ($49/yr) →
+          </button>
+          <a href="/alliance" class="block text-center font-mono text-[11px] text-muted hover:text-ink underline underline-offset-4">
+            Try Live Alliance &amp; Date Simulator →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Value Ledger (Free vs $39 vs $49/yr) -->
+    <div class="border border-ink/20 bg-white/75 overflow-x-auto">
+      <div class="px-5 py-3.5 border-b border-ink/15 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-[11px] uppercase tracking-widest text-accent">What You Unlock · Side-by-Side Comparison</span>
+        <span class="font-mono text-[10px] text-muted">Guest checkout supported · 14-day refund guarantee</span>
+      </div>
+      <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[540px]">
+        <thead>
+          <tr class="border-b border-ink/15 font-mono text-[10.5px] uppercase tracking-wider text-muted bg-paper/70">
+            <th class="px-5 py-3 font-medium">Deliverable</th>
+            <th class="px-4 py-3 font-medium text-center">Free ($0)</th>
+            <th class="px-4 py-3 font-semibold text-center text-accent">Monograph ($39)</th>
+            <th class="px-4 py-3 font-semibold text-center text-[var(--bz-success)]">Annual Pass ($49/yr)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ink/10 text-ink/90">
+          <tr>
+            <td class="px-5 py-2.5">12-Arena Snapshot + Causal Trace Logic</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">Chapter 01 of Personal Monograph</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">Full 5-Chapter Monograph (~5,300+ words)</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">—</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)] font-bold">✓ Permanent</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)] font-bold">✓ Included</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">12-Year Forward Roadmap &amp; Work/Resource Matrix</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">—</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">8 Gollwitzer If–Then Rules + Print-Ready PDF</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">—</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)]">✓</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">Unlimited 2-Person Alliance Overlays</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">Preview</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">Preview</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)] font-bold">✓ Unlimited</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5">90-Day Date Simulator &amp; `.ics` Calendar Sync</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">—</td>
+            <td class="px-4 py-2.5 text-center font-mono text-muted">—</td>
+            <td class="px-4 py-2.5 text-center font-mono text-[var(--bz-success)] font-bold">✓ Full Year</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Restore Existing Purchase / Access Link -->
+    <details class="border border-ink/15 bg-white/70 p-5 text-sm">
+      <summary class="font-mono text-xs uppercase tracking-wider text-ink cursor-pointer hover:text-accent">
+        Already purchased? Restore your Access Link or Recover by Email →
+      </summary>
+      <p class="mt-3 text-xs text-muted">
+        Purchased earlier with your email or upgrading to Cloud Sync? <a href="/account" class="underline font-semibold text-accent hover:text-ink">Sign in at Member Account (/account)</a> to recover purchases automatically, or paste your private recovery link below:
+      </p>
+      <form id="restore-access-form" class="mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+        <label class="flex-1 block">
+          <span class="font-mono text-[10px] uppercase text-muted">Paste Access URL or Signed Token</span>
+          <input id="restore-access-input" type="text" required placeholder="https://www.birthread.com/book?access=... or paste token" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none" />
+        </label>
+        <button type="submit" class="rounded-sm border border-ink px-4 py-2 font-mono text-xs uppercase tracking-wider text-ink hover:bg-ink hover:text-paper transition cursor-pointer shrink-0">
+          Verify &amp; Restore
+        </button>
+      </form>
+      <p id="restore-feedback" class="hidden mt-2 font-mono text-xs"></p>
+    </details>
+  </section>
+</MarketingLayout>
+
+<script>
+  import {
+    isAnnualPassEntitled,
+    isBirthTimeUnknownSaved,
+    isMonographEntitled,
+    syncEntitlementFromUrl,
+  } from '../lib/entitlement';
+  import { getFirebaseClient } from '../lib/firebase-client';
+
+  const banner = document.getElementById('pricing-status-banner');
+  const unknownGuard = document.getElementById('pricing-unknown-guard');
+  const params = new URLSearchParams(window.location.search);
+
+  function refreshEntitlementButtons() {
+    const monoBtn = document.getElementById('checkout-monograph');
+    const annualBtn = document.getElementById('checkout-annual');
+    const freeCard = document.getElementById('tier-card-free');
+    const monoCard = document.getElementById('tier-card-monograph');
+    const annualCard = document.getElementById('tier-card-annual');
+    const freePill = document.getElementById('tier-pill-free');
+    const monoPill = document.getElementById('tier-pill-monograph');
+    const annualPill = document.getElementById('tier-pill-annual');
+
+    const hasAnnual = isAnnualPassEntitled();
+    const hasMono = isMonographEntitled();
+
+    if (hasAnnual) {
+      freeCard?.classList.add('opacity-70');
+      if (freePill) freePill.textContent = 'Included ✓';
+      monoCard?.classList.remove('border-accent');
+      monoCard?.classList.add('br-card-positive');
+      if (monoPill) {
+        monoPill.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold border border-[var(--bz-success)] text-[var(--bz-success)] bg-[var(--bz-success-bg)]';
+        monoPill.textContent = 'Included ✓';
+      }
+      annualCard?.classList.remove('border-ink/20');
+      annualCard?.classList.add('border-2', 'border-[var(--bz-success)]', 'bg-[var(--bz-success-bg)]');
+      if (annualPill) {
+        annualPill.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold bg-[var(--bz-success)] text-white';
+        annualPill.textContent = 'Active Pass ✓';
+      }
+    } else if (hasMono) {
+      freeCard?.classList.add('opacity-70');
+      if (freePill) freePill.textContent = 'Included ✓';
+      monoCard?.classList.remove('border-accent');
+      monoCard?.classList.add('border-2', 'border-[var(--bz-success)]', 'bg-[var(--bz-success-bg)]');
+      if (monoPill) {
+        monoPill.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold bg-[var(--bz-success)] text-white';
+        monoPill.textContent = 'Owned ✓';
+      }
+      if (annualPill) {
+        annualPill.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 font-bold border border-accent/40 text-accent bg-[var(--bz-accent-bg)]';
+        annualPill.textContent = 'Upgrade';
+      }
+    }
+
+    if (hasMono && monoBtn) {
+      monoBtn.textContent = 'Unlocked ✓ — Open Complete Monograph →';
+      monoBtn.setAttribute('data-unlocked-dest', '/book/full');
+      monoBtn.className = 'block w-full rounded-sm bg-[var(--bz-success)] py-2.5 text-center text-sm font-medium text-white hover:opacity-90 transition cursor-pointer';
+    }
+    if (hasAnnual && annualBtn) {
+      annualBtn.textContent = 'Active Pass ✓ — Open Decision Calendar →';
+      annualBtn.setAttribute('data-unlocked-dest', '/app/transits');
+      annualBtn.className = 'block w-full rounded-sm bg-[var(--bz-success)] py-2.5 text-center text-sm font-medium text-white hover:opacity-90 transition cursor-pointer';
+    }
+    window.dispatchEvent(new CustomEvent('birthread-entitlement-change'));
+  }
+
+  if (params.get('checkout') === 'cancelled' && banner) {
+    banner.textContent = 'Checkout cancelled — your free Blueprint Explorer and Chapter 01 preview remain available anytime.';
+    banner.classList.remove('hidden');
+  }
+
+  if (isBirthTimeUnknownSaved()) {
+    unknownGuard?.classList.remove('hidden');
+  }
+
+  refreshEntitlementButtons();
+  syncEntitlementFromUrl().then((tier) => {
+    if (tier) refreshEntitlementButtons();
+  });
+
+  async function startCheckout(tier: 'monograph' | 'annual_pass') {
+    const targetBtn = document.getElementById(tier === 'annual_pass' ? 'checkout-annual' : 'checkout-monograph');
+    const dest = targetBtn?.getAttribute('data-unlocked-dest');
+    if (dest) {
+      window.location.href = dest;
+      return;
+    }
+
+    if (banner) banner.classList.add('hidden');
+    if (isBirthTimeUnknownSaved()) {
+      unknownGuard?.classList.remove('hidden');
+      if (banner) {
+        banner.innerHTML = 'Checkout paused: add an exact birth time in <a href="/app" class="underline font-semibold text-accent">Blueprint Explorer</a> before purchasing full 12-arena editions.';
+        banner.classList.remove('hidden');
+      }
+      return;
+    }
+    const ownerName = localStorage.getItem('birthread_owner_name') || '';
+    const fbUser = getFirebaseClient()?.auth.currentUser;
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tier,
+          ownerName,
+          email: fbUser?.email || undefined,
+          firebaseUid: fbUser?.uid || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      if (banner) {
+        banner.innerHTML = `${data.error || 'Checkout unavailable.'} <a href="${tier === 'annual_pass' ? '/app/transits' : '/book/1'}" class="underline font-semibold text-accent ml-1">Open Free Preview →</a>`;
+        banner.classList.remove('hidden');
+      }
+    } catch {
+      if (banner) {
+        banner.textContent = 'Unable to reach checkout endpoint right now. Please try again in a moment.';
+        banner.classList.remove('hidden');
+      }
+    }
+  }
+
+  document.getElementById('checkout-monograph')?.addEventListener('click', () => startCheckout('monograph'));
+  document.getElementById('checkout-annual')?.addEventListener('click', () => startCheckout('annual_pass'));
+
+  const restoreForm = document.getElementById('restore-access-form') as HTMLFormElement | null;
+  const restoreInput = document.getElementById('restore-access-input') as HTMLInputElement | null;
+  const restoreFeedback = document.getElementById('restore-feedback');
+  restoreForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!restoreInput || !restoreFeedback) return;
+    let raw = restoreInput.value.trim();
+    if (!raw) return;
+    try {
+      if (raw.includes('access=')) {
+        const parsedUrl = new URL(raw, window.location.origin);
+        raw = parsedUrl.searchParams.get('access') || raw;
+      }
+    } catch {}
+    try {
+      const res = await fetch(`/api/verify-token?token=${encodeURIComponent(raw)}`);
+      const data = (await res.json()) as { valid?: boolean; tier?: 'monograph' | 'annual_pass'; ownerName?: string; error?: string };
+      if (res.ok && data.valid && data.tier) {
+        localStorage.setItem('birthread_unlocked_tier', data.tier);
+        localStorage.setItem('birthread_access_token', raw);
+        if (data.ownerName && !localStorage.getItem('birthread_owner_name')) {
+          localStorage.setItem('birthread_owner_name', data.ownerName);
+        }
+        refreshEntitlementButtons();
+        restoreFeedback.textContent = `Access restored ✓ (${data.tier === 'annual_pass' ? 'Annual Timing & Alliance Pass' : 'Personal Monograph'}).`;
+        restoreFeedback.className = 'mt-2 font-mono text-xs text-[#006B4E]';
+      } else {
+        restoreFeedback.textContent = data.error || 'Token could not be verified. Check that you pasted the full access link.';
+        restoreFeedback.className = 'mt-2 font-mono text-xs text-[#8C4A27]';
+      }
+    } catch {
+      restoreFeedback.textContent = 'Network error while verifying token.';
+      restoreFeedback.className = 'mt-2 font-mono text-xs text-[#8C4A27]';
+    }
+  });
+</script>

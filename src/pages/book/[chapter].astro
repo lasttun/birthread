@@ -1,0 +1,329 @@
+﻿---
+import WebbookLayout from '../../layouts/WebbookLayout.astro';
+import ChapterNav from '../../components/webbook/ChapterNav.astro';
+import RuleBlock from '../../components/webbook/RuleBlock.astro';
+import PaywallGate from '../../components/webbook/PaywallGate.astro';
+import { computeBirthReadChart } from '../../engine/index';
+import { buildMonograph } from '../../engine/book/monograph';
+import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+import {
+  renderCausalChainSvg,
+  render12YearHorizonSvg,
+} from '../../lib/render-timing-diagrams';
+
+export const prerender = false;
+
+const rawParam = Astro.params.chapter ?? '1';
+const chapterNum = Math.min(5, Math.max(1, Number(rawParam) || 1));
+
+const defaultChart = computeBirthReadChart({
+  utcIso: '1991-02-20T12:58:00Z',
+  ianaTimezone: 'Asia/Bangkok',
+  latitude: 18.7883,
+  longitude: 98.9853,
+  birthTimeKnown: true,
+  ageYears: 35,
+  transitDateIso: '2026-12-16T17:00:00Z',
+});
+const defaultMonograph = buildMonograph(defaultChart);
+const activeChapter =
+  defaultMonograph.chapters.find((c) => c.number === chapterNum) ??
+  defaultMonograph.chapters[0];
+const chapterPlateSvg = renderDuangEPaeSvg(defaultChart, activeChapter.highlightHouse, {
+  secularLabels: true,
+});
+const chapterDataDiagramSvg =
+  activeChapter.number === 2
+    ? renderCausalChainSvg(defaultChart, 1)
+    : activeChapter.number === 4
+    ? render12YearHorizonSvg(defaultChart)
+    : '';
+const prevChapter = chapterNum > 1 ? chapterNum - 1 : null;
+const nextChapter = chapterNum < defaultMonograph.chapters.length ? chapterNum + 1 : null;
+---
+<WebbookLayout title={`Chapter 0${activeChapter.number}: ${activeChapter.title} — BirthRead Monograph`}>
+  <section class="mx-auto max-w-6xl px-6 py-10 sm:py-14">
+    <div class="no-print mb-8 border border-ink/15 bg-white/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+      <span id="chapter-profile-badge" class="text-ink">
+        Specimen Edition · 1991-02-20 · Chiang Mai
+      </span>
+      <div class="flex items-center gap-5">
+        <a href="/book/full" class="text-ink underline underline-offset-4 hover:text-accent">
+          Complete Print Edition →
+        </a>
+        <a href="/app" class="text-accent underline underline-offset-4 hover:text-ink">
+          Switch Coordinates
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-3 space-y-6">
+        <ChapterNav
+          chapters={defaultMonograph.chapters}
+          activeChapterNumber={activeChapter.number}
+          unlocked={false}
+        />
+      </div>
+
+      <article class="lg:col-span-9 space-y-10" id="chapter-article" data-chapter-num={activeChapter.number}>
+        <header class="border-b border-ink/20 pb-8 space-y-3 max-w-[65ch]">
+          <div id="ch-kicker" class="font-mono text-[11px] uppercase tracking-widest text-accent">
+            {activeChapter.kicker}
+          </div>
+          <h1 id="ch-title" class="font-serif text-3xl sm:text-4xl text-ink leading-tight">
+            {activeChapter.title}
+          </h1>
+          <p id="ch-subtitle" class="text-base text-muted leading-relaxed">
+            {activeChapter.subtitle}
+          </p>
+        </header>
+
+        <div id="chapter-unlocked-body" class={activeChapter.isFreePreview ? 'space-y-10' : 'hidden space-y-10'}>
+          <figure class="print-avoid-break grid grid-cols-1 sm:grid-cols-12 gap-6 items-center border border-ink/15 bg-white/60 p-5">
+            <div id="ch-plate-svg" class="sm:col-span-6" set:html={chapterPlateSvg} />
+            <figcaption class="sm:col-span-6 space-y-2 text-xs">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-accent">
+                Plate 0{activeChapter.number} · Structural Map
+              </div>
+              <p id="ch-plate-caption" class="font-serif text-base text-ink leading-snug">
+                {activeChapter.plateCaption}
+              </p>
+              <p class="text-muted leading-relaxed">
+                Marginal notes <span class="font-mono text-accent">[1]</span> beside each section trace the exact 12-sector causal route behind the prose.
+              </p>
+            </figcaption>
+          </figure>
+
+          <div id="ch-sections-mount" class="space-y-10">
+            {activeChapter.sections.map((sec) => (
+              <RuleBlock section={sec} />
+            ))}
+          </div>
+
+          <div id="ch-diagram-mount" class={chapterDataDiagramSvg ? 'print-avoid-break' : 'hidden'} set:html={chapterDataDiagramSvg} />
+
+          <div id="ch-table-mount" class="space-y-10">
+            {activeChapter.summaryTable && (
+              <div class="print-avoid-break border-t border-ink/20 pt-8 space-y-4">
+                <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+                  {activeChapter.summaryTable.caption}
+                </div>
+                <div class="overflow-x-auto border border-ink/15 bg-white/75">
+                  <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr class="border-b border-ink/20 font-mono text-[11px] uppercase text-muted bg-paper">
+                        {activeChapter.summaryTable.headers.map((h) => (
+                          <th class="py-3 px-4">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/10">
+                      {activeChapter.summaryTable.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, idx) => (
+                            <td class={`py-3 px-4 align-top ${idx === 0 ? 'font-mono text-xs font-semibold text-ink whitespace-nowrap' : 'text-ink/85 leading-relaxed'}`}>
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+            {activeChapter.secondaryTable && (
+              <div class="print-avoid-break border-t border-ink/20 pt-8 space-y-4">
+                <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+                  {activeChapter.secondaryTable.caption}
+                </div>
+                <div class="overflow-x-auto border border-ink/15 bg-white/75">
+                  <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr class="border-b border-ink/20 font-mono text-[11px] uppercase text-muted bg-paper">
+                        {activeChapter.secondaryTable.headers.map((h) => (
+                          <th class="py-3 px-4">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/10">
+                      {activeChapter.secondaryTable.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, idx) => (
+                            <td class={`py-3 px-4 align-top ${idx === 0 ? 'font-mono text-xs font-semibold text-ink whitespace-nowrap' : 'text-ink/85 leading-relaxed'}`}>
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {!activeChapter.isFreePreview && (
+          <div id="chapter-paywall-mount">
+            <PaywallGate chapterNumber={activeChapter.number} chapterTitle={activeChapter.title} />
+          </div>
+        )}
+
+        <nav class="no-print border-t border-ink/15 pt-6 flex items-center justify-between text-xs font-mono">
+          {prevChapter ? (
+            <a href={`/book/${prevChapter}`} class="text-muted hover:text-ink transition">
+              ← Chapter 0{prevChapter}
+            </a>
+          ) : (
+            <a href="/book" class="text-muted hover:text-ink transition">
+              ← Table of Contents
+            </a>
+          )}
+          {nextChapter ? (
+            <a href={`/book/${nextChapter}`} class="text-ink font-semibold hover:text-accent transition">
+              Chapter 0{nextChapter} →
+            </a>
+          ) : (
+            <a href="/book/full" class="text-ink font-semibold hover:text-accent transition">
+              Complete Print Edition →
+            </a>
+          )}
+        </nav>
+      </article>
+    </div>
+  </section>
+</WebbookLayout>
+
+<script>
+  import { computeBirthReadChart } from '../../engine/index';
+  import { buildMonograph } from '../../engine/book/monograph';
+  import {
+    isBirthTimeUnknownSaved,
+    isMonographEntitled,
+    syncEntitlementFromUrl,
+  } from '../../lib/entitlement';
+  import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+  import {
+    renderCausalChainSvg,
+    render12YearHorizonSvg,
+  } from '../../lib/render-timing-diagrams';
+  import { renderMonographSectionHtml, renderMonographTableHtml } from '../../lib/render-monograph-html';
+  import { getPreferredEphemeris } from '../../lib/ephemeris-pref';
+  import { hydrateBlueprintFromUrl } from '../../lib/profile-sync';
+  import { buildChapterPaywallProof } from '../../lib/dynamic-cta';
+
+  const articleEl = document.getElementById('chapter-article');
+  const chapterNum = Number(articleEl?.getAttribute('data-chapter-num') || '1');
+
+  const unlockedBody = document.getElementById('chapter-unlocked-body');
+  const paywallMount = document.getElementById('chapter-paywall-mount');
+  const demoBtn = document.getElementById('demo-unlock-btn');
+  const unknownWarn = document.getElementById('paywall-unknown-time-warning');
+
+  if (isBirthTimeUnknownSaved()) {
+    unknownWarn?.classList.remove('hidden');
+  }
+
+  function applyUnlockState() {
+    const entitled = chapterNum === 1 || isMonographEntitled();
+    unlockedBody?.classList.toggle('hidden', !entitled);
+    paywallMount?.classList.toggle('hidden', entitled);
+  }
+
+  demoBtn?.addEventListener('click', () => {
+    localStorage.setItem('birthread_demo_unlocked', 'true');
+    hydrateBlueprintFromUrl();
+    applyUnlockState();
+  });
+
+  hydrateBlueprintFromUrl();
+  syncEntitlementFromUrl().then(() => {
+    applyUnlockState();
+  });
+  applyUnlockState();
+
+  const saved = localStorage.getItem('birthread_guest_input');
+  const ownerName = localStorage.getItem('birthread_owner_name') || '';
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.utcIso && typeof parsed.latitude === 'number') {
+        const chart = computeBirthReadChart({
+          utcIso: parsed.utcIso,
+          ianaTimezone: parsed.ianaTimezone || 'UTC',
+          latitude: parsed.latitude,
+          longitude: parsed.longitude,
+          birthTimeKnown: parsed.birthTimeKnown !== false,
+          ephemeris: getPreferredEphemeris(),
+        });
+        const monograph = buildMonograph(chart, { ownerName });
+        const ch = monograph.chapters.find((c) => c.number === chapterNum) ?? monograph.chapters[0];
+
+        const badge = document.getElementById('chapter-profile-badge');
+        if (badge) {
+          badge.textContent = `${ownerName ? `${ownerName} · ` : ''}${parsed.date ?? ''} ${parsed.birthTimeKnown === false ? '(Time Unknown)' : parsed.time ?? ''} · ${parsed.city ?? ''}`;
+        }
+
+        const paywallEyebrow = document.getElementById('paywall-eyebrow');
+        const paywallNotice = document.getElementById('paywall-compiled-notice');
+        const paywallBullets = document.getElementById('paywall-proof-bullets');
+        const paywallUnlockLink = document.getElementById('paywall-unlock-link');
+        const paywallMemberLink = document.getElementById('paywall-member-link');
+        if (paywallEyebrow && paywallNotice && paywallBullets) {
+          const proof = buildChapterPaywallProof(chart, monograph, chapterNum);
+          paywallEyebrow.textContent = proof.eyebrow;
+          paywallNotice.textContent = proof.compiledNotice;
+          paywallBullets.innerHTML = proof.bulletHighlights.map((b) => `<li>${b}</li>`).join('');
+          if (paywallUnlockLink) paywallUnlockLink.textContent = proof.guestLabel;
+          if (paywallMemberLink) paywallMemberLink.textContent = proof.memberUpsellNote;
+        }
+
+        const kickerEl = document.getElementById('ch-kicker');
+        const titleEl = document.getElementById('ch-title');
+        const subEl = document.getElementById('ch-subtitle');
+        const plateSvgEl = document.getElementById('ch-plate-svg');
+        const plateCapEl = document.getElementById('ch-plate-caption');
+        const sectionsMount = document.getElementById('ch-sections-mount');
+        const diagramMount = document.getElementById('ch-diagram-mount');
+        const tableMount = document.getElementById('ch-table-mount');
+
+        if (kickerEl) kickerEl.textContent = ch.kicker;
+        if (titleEl) titleEl.textContent = ch.title;
+        if (subEl) subEl.textContent = ch.subtitle;
+        if (plateSvgEl) {
+          plateSvgEl.innerHTML = renderDuangEPaeSvg(chart, ch.highlightHouse, { secularLabels: true });
+        }
+        if (plateCapEl) plateCapEl.textContent = ch.plateCaption;
+        if (sectionsMount) {
+          sectionsMount.innerHTML = ch.sections.map(renderMonographSectionHtml).join('');
+        }
+        if (diagramMount) {
+          const diagramSvg =
+            ch.number === 2
+              ? renderCausalChainSvg(chart, 1)
+              : ch.number === 4
+              ? render12YearHorizonSvg(chart)
+              : '';
+          if (diagramSvg) {
+            diagramMount.innerHTML = diagramSvg;
+            diagramMount.className = 'print-avoid-break';
+          } else {
+            diagramMount.innerHTML = '';
+            diagramMount.className = 'hidden';
+          }
+        }
+        if (tableMount) {
+          const tablesHtml = [
+            ch.summaryTable ? renderMonographTableHtml(ch.summaryTable) : '',
+            ch.secondaryTable ? renderMonographTableHtml(ch.secondaryTable) : '',
+          ]
+            .filter(Boolean)
+            .join('');
+          tableMount.innerHTML = tablesHtml;
+        }
+      }
+    } catch {}
+  }
+</script>

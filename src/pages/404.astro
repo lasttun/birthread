@@ -1,0 +1,22 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+---
+<MarketingLayout
+  title="Page Not Found — BirthRead"
+  description="The page you requested could not be found."
+  canonicalPath="/404"
+>
+  <section class="mx-auto max-w-2xl px-6 py-24 text-center space-y-6">
+    <p class="font-mono text-xs uppercase tracking-widest text-accent">Error 404</p>
+    <h1 class="font-serif text-4xl sm:text-5xl text-ink">Page not found.</h1>
+    <p class="text-sm sm:text-base text-muted leading-relaxed">
+      This route does not exist or may have been moved. Jump back into your Blueprint Explorer or start from the homepage.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2 font-mono text-xs">
+      <a href="/" class="rounded-sm bg-ink px-4 py-2.5 text-paper hover:bg-ink/90 transition">← Homepage</a>
+      <a href="/app" class="rounded-sm border border-ink/25 px-4 py-2.5 text-ink hover:border-ink transition">Blueprint Explorer</a>
+      <a href="/app/transits" class="rounded-sm border border-ink/25 px-4 py-2.5 text-ink hover:border-ink transition">Timing Calendar</a>
+      <a href="/pricing" class="rounded-sm border border-ink/25 px-4 py-2.5 text-ink hover:border-ink transition">Pricing</a>
+    </div>
+  </section>
+</MarketingLayout>

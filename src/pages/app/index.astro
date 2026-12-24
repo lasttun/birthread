@@ -1,0 +1,999 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+<AppLayout title="Personal Operating Blueprint — BirthRead">
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+    <!-- Compact Editorial Profile Bar -->
+    <form id="birth-input-form" class="border border-ink/20 bg-white/70 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="exp.coordsTitle">Birth Coordinates</span>
+          <span class="hidden sm:inline font-mono text-[11px] text-muted" data-i18n="exp.noAccount">· No account required</span>
+        </div>
+        <!-- Two-Layer Progressive Disclosure Switcher -->
+        <div class="flex w-full sm:w-auto border border-ink/20 bg-paper p-0.5 text-[10px] sm:text-xs font-mono whitespace-nowrap">
+          <button type="button" id="tab-story" class="flex-1 sm:flex-none text-center bg-ink px-2 sm:px-3 py-1.5 text-paper cursor-pointer transition" data-i18n="exp.tabStory">
+            Blueprint (12 Arenas)
+          </button>
+          <button type="button" id="tab-technical" class="flex-1 sm:flex-none text-center px-2 sm:px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition" data-i18n="exp.tabProof">
+            Model Proof &amp; Geometry
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 items-end">
+        <label class="sm:col-span-3 block">
+          <span class="font-mono text-[11px] uppercase text-muted" data-i18n="exp.birthDate">Birth Date</span>
+          <input id="input-date" type="date" required value="1990-05-15" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+        </label>
+        <label class="sm:col-span-2 block">
+          <span class="font-mono text-[11px] uppercase text-muted" data-i18n="exp.localTime">Local Time</span>
+          <input id="input-time" type="time" value="09:30" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:opacity-40" />
+        </label>
+        <label class="sm:col-span-4 block">
+          <span class="font-mono text-[11px] uppercase text-muted" data-i18n="exp.birthCity">Birth City</span>
+          <input id="input-city" type="text" list="city-datalist" required value="Bangkok, Thailand" placeholder="Search city..." class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+          <datalist id="city-datalist"></datalist>
+        </label>
+        <div class="sm:col-span-3">
+          <button type="submit" class="w-full whitespace-nowrap rounded-sm bg-ink px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-paper hover:bg-ink/90 transition cursor-pointer" data-i18n="exp.updateBtn">
+            Update Blueprint
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+            <input id="input-unknown-time" type="checkbox" class="rounded-sm border-ink/30 accent-accent" />
+            <span data-i18n="exp.unknownTime">I don't know my exact birth time</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+            <input id="input-custom-coords" type="checkbox" class="rounded-sm border-ink/30 accent-accent" />
+            <span>Custom Lat / Lng / Timezone</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <button
+            type="button"
+            id="btn-copy-sync-link"
+            class="border border-ink/25 bg-paper px-2.5 py-1 text-ink hover:border-ink transition cursor-pointer"
+            title="Copy bookmark / mobile sync link for this chart"
+          >
+            Copy Sync Link
+          </button>
+          <div class="inline-flex border border-ink/20 bg-paper p-0.5" role="group" aria-label="Ephemeris system">
+            <button type="button" data-set-ephem="suriyayat" class="bg-ink px-2 py-0.5 text-paper cursor-pointer transition">
+              Suriyayat (Default)
+            </button>
+            <button type="button" data-set-ephem="lahiri" class="px-2 py-0.5 text-muted hover:text-ink cursor-pointer transition">
+              True-Sky Lahiri
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="custom-coords-panel" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-ink/10 pt-3">
+        <label class="block">
+          <span class="font-mono text-[10px] uppercase text-muted">Latitude (-89.9 to 89.9)</span>
+          <input id="input-lat" type="number" step="0.0001" placeholder="e.g. 40.7128" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-1.5 font-mono text-xs focus:border-accent focus:outline-none" />
+        </label>
+        <label class="block">
+          <span class="font-mono text-[10px] uppercase text-muted">Longitude (-180 to 180)</span>
+          <input id="input-lng" type="number" step="0.0001" placeholder="e.g. -74.0060" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-1.5 font-mono text-xs focus:border-accent focus:outline-none" />
+        </label>
+        <label class="block">
+          <span class="font-mono text-[10px] uppercase text-muted">IANA Timezone</span>
+          <input id="input-tz" type="text" placeholder="e.g. America/New_York" class="mt-1 w-full rounded-sm border border-ink/25 bg-paper px-3 py-1.5 font-mono text-xs focus:border-accent focus:outline-none" />
+        </label>
+      </div>
+
+      <div id="city-warning-banner" class="hidden border-l-2 border-[var(--bz-caution)] bg-[var(--bz-caution-bg)] px-3 py-2 font-mono text-[11px] text-[var(--bz-caution)]"></div>
+    </form>
+
+    <!-- =================================================================== -->
+    <!-- LAYER 1: SECULAR BEHAVIORAL & TIMING BLUEPRINT (DEFAULT)            -->
+    <!-- =================================================================== -->
+    <div id="view-story" class="space-y-10">
+      <!-- Executive Baseline Header -->
+      <div class="border-b border-ink/15 pb-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="exp.kicker">Personal Operating Blueprint</span>
+          <button type="button" id="jump-to-proof" class="font-mono text-[11px] text-muted underline underline-offset-4 hover:text-ink cursor-pointer" data-i18n="exp.jumpProof">
+            Deterministic 12-Sector Model · Inspect astronomical proof →
+          </button>
+        </div>
+        <h1 id="story-hero-title" class="font-serif text-3xl sm:text-4xl text-ink leading-tight">—</h1>
+        <p id="story-hero-subtitle" class="max-w-[65ch] text-base text-muted leading-relaxed">—</p>
+
+        <!-- Compact Domain Structural Balance Strip -->
+        <div id="domain-balance-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2"></div>
+
+        <!-- 2-Card First Impression Summary (Pure Acharn Chian: Tanu/Tanulagna vs H6/H8/H12 Pressure) -->
+        <div id="first-impression-strip" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+          <div class="br-card-positive p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-[var(--bz-success)] font-bold">+ How People Experience You</span>
+              <span class="font-mono text-[9.5px] uppercase text-[var(--bz-success)] border border-[var(--bz-success)]/35 px-1.5 py-0.5">Outer Signal</span>
+            </div>
+            <div id="fi-outer-title" class="font-serif text-lg text-ink">—</div>
+            <p id="fi-outer-body" class="text-xs text-muted leading-relaxed">—</p>
+          </div>
+          <div class="br-card-caution p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-[var(--bz-caution)] font-bold">− Where Pressure Shows Up First</span>
+              <span class="font-mono text-[9.5px] uppercase text-[var(--bz-caution)] border border-[var(--bz-caution)]/35 px-1.5 py-0.5">Friction Point</span>
+            </div>
+            <div id="fi-inner-title" class="font-serif text-lg text-ink">—</div>
+            <p id="fi-inner-body" class="text-xs text-muted leading-relaxed">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 12-Arena Explorer -->
+      <div id="story-houses-wrapper" class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        <!-- Left: 12 Life Arenas Index -->
+        <div class="lg:col-span-4 border-t border-ink/20 pt-4 space-y-3">
+          <div>
+            <h2 class="font-serif text-xl text-ink" data-i18n="exp.arenasTitle">12 Life Arenas</h2>
+            <p class="text-xs text-muted" data-i18n="exp.arenasSub">Select an arena to inspect its behavioral routing and trade-offs.</p>
+          </div>
+          <div id="house-selector-list" class="grid grid-cols-2 lg:grid-cols-1 divide-y divide-ink/10 border-y border-ink/15"></div>
+        </div>
+
+        <!-- Right: Active Arena Monograph Reading Pane -->
+        <div class="lg:col-span-8 space-y-8">
+          <article id="active-house-card" class="border border-ink/15 bg-white/75 p-6 sm:p-8 space-y-7">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-ink/10 pb-4">
+              <div>
+                <span id="card-house-kicker" class="font-mono text-[11px] uppercase tracking-widest text-accent">Arena 01 of 12</span>
+                <h2 id="card-house-title" class="mt-1 font-serif text-2xl sm:text-3xl text-ink">—</h2>
+                <p id="card-house-tagline" class="text-sm text-muted">—</p>
+              </div>
+              <span id="card-tone-badge" class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 border">—</span>
+            </div>
+
+            <div class="space-y-2.5 max-w-[64ch]">
+              <div class="font-mono text-[10.5px] uppercase tracking-widest text-muted" data-i18n="exp.primaryPattern">Primary Pattern</div>
+              <h3 id="card-flow-headline" class="font-serif text-xl text-ink">—</h3>
+              <p id="card-story-body" class="text-base leading-relaxed text-ink/90">—</p>
+            </div>
+
+            <div class="pt-5 border-t border-ink/10 border-l-2 border-l-accent/60 pl-4 space-y-2.5 max-w-[64ch]">
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-accent" data-i18n="exp.dynamics">Trade-Offs &amp; Failure Modes</div>
+              <div id="card-nuance-body" class="space-y-2.5 text-sm leading-relaxed text-ink/85">—</div>
+            </div>
+
+            <div class="border-l-2 border-[#2C6A4A]/70 pl-4 space-y-1.5 max-w-[64ch]">
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[#2C6A4A]" data-i18n="exp.practicalMove">Practical Move</div>
+              <p id="card-move-body" class="text-sm leading-relaxed text-ink">—</p>
+            </div>
+
+            <!-- Contextual Moment-of-Need Bridge (Full-width stacked to avoid narrow column wraps) -->
+            <div id="card-moment-bridge" class="border border-ink/15 bg-paper/80 px-4 py-3.5 flex flex-col gap-2.5 text-xs">
+              <span id="card-bridge-text" class="text-ink/90 leading-relaxed">—</span>
+              <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] pt-1 border-t border-ink/10">
+                <a id="card-bridge-transits" href="/app/transits" class="text-[#2C6A4A] font-semibold underline underline-offset-4 hover:text-ink transition">365-Day Calendar →</a>
+                <span class="text-ink/25">·</span>
+                <a id="card-bridge-book" href="/book/2" class="text-accent font-semibold underline underline-offset-4 hover:text-ink transition">Full Monograph →</a>
+              </div>
+            </div>
+
+            <!-- Inline Progressive Disclosure: Trace Logic Drawer (Layer 2 on demand) -->
+            <div class="pt-3 border-t border-ink/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="toggle-arena-trace" class="font-mono text-xs text-accent underline underline-offset-4 hover:text-ink cursor-pointer">
+                  Trace logic (how this was derived) ↓
+                </button>
+                <button type="button" id="card-open-proof" class="font-mono text-[11px] text-muted underline underline-offset-4 hover:text-ink cursor-pointer" data-i18n="exp.openWheel">
+                  Inspect on 12-sector wheel →
+                </button>
+              </div>
+              <div id="arena-trace-drawer" class="hidden border border-ink/15 bg-paper p-4 space-y-3 text-xs">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-muted" data-i18n="exp.causalHeader">Causal Derivation Chain</div>
+                <div id="trace-chain-svg"></div>
+                <div id="trace-chain-line" class="font-mono text-ink font-semibold">—</div>
+                <ul id="trace-causal-steps" class="space-y-1 text-ink/80 list-disc pl-4"></ul>
+                <div id="card-tech-footnote" class="pt-2 border-t border-ink/10 font-mono text-[11px] text-muted">—</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Annual Timing Window (12-Year Cycle + Live Long-Cycle Windows) -->
+          <div class="border border-ink/15 bg-white/75 p-6 sm:p-7 space-y-5">
+            <div class="border-b border-ink/10 pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="exp.activeTiming">Active Timing Window</div>
+              <button type="button" id="toggle-annual-trace" class="font-mono text-xs text-muted underline underline-offset-4 hover:text-ink cursor-pointer">
+                Trace timing logic ↓
+              </button>
+            </div>
+            <h3 id="annual-title" class="font-serif text-2xl text-ink">—</h3>
+            <p id="annual-body" class="max-w-[65ch] text-sm leading-relaxed text-muted">—</p>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-1">
+              <div class="border-l-2 border-[#2C6A4A]/70 pl-4 space-y-1">
+                <div class="font-mono text-[11px] font-semibold uppercase text-[#2C6A4A]" data-i18n="exp.expansion">Expansion Window</div>
+                <p id="annual-flow" class="text-xs leading-relaxed text-ink/90">—</p>
+              </div>
+              <div class="border-l-2 border-accent/70 pl-4 space-y-1">
+                <div class="font-mono text-[11px] font-semibold uppercase text-accent" data-i18n="exp.pressure">Structural Pressure</div>
+                <p id="annual-blindspot" class="text-xs leading-relaxed text-ink/90">—</p>
+              </div>
+            </div>
+            <div id="annual-trace-drawer" class="hidden border border-ink/15 bg-paper p-4 space-y-1.5 text-xs font-mono text-ink/80">
+              <div class="text-[11px] uppercase tracking-wider text-muted">Timing Engine Provenance</div>
+              <div id="annual-trace-cycle">—</div>
+              <ul id="annual-trace-transits" class="space-y-1 list-disc pl-4 font-sans text-xs"></ul>
+            </div>
+          </div>
+
+          <!-- Dynamic Monograph Conversion Band (Mirror + Contrast Framing) -->
+          <div id="dossier-cta-band" class="border border-ink bg-ink p-6 sm:p-7 text-paper space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+              <div class="space-y-2 max-w-2xl">
+                <div id="dossier-kicker" class="font-mono text-[11px] uppercase tracking-widest text-paper/75" data-i18n="exp.dossierTag">Executive Dossier Edition · $39 One-Time (No Account Required)</div>
+                <h3 id="dossier-title" class="font-serif text-2xl leading-snug" data-i18n="exp.dossierTitle">Turn all 12 arenas &amp; 12 timing years into your print-ready Operating Manual.</h3>
+                <p id="dossier-sub" class="text-sm text-paper/80 leading-relaxed" data-i18n="exp.dossierSub">
+                  Includes full 12-Arena analysis, Work &amp; Partner Fit Matrices, 12-year forward roadmap, 90-day protocol, 8 bespoke If–Then rules, Appendix A Verification Ledger, and single-click Print PDF.
+                </p>
+                <div id="dossier-chips" class="pt-1 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-wider text-paper/90"></div>
+              </div>
+              <div class="flex flex-col gap-2 shrink-0 min-w-[230px]">
+                <a id="dossier-primary-btn" href="/book" class="rounded-sm bg-paper px-5 py-3 text-center font-mono text-xs uppercase tracking-wider font-medium text-ink hover:bg-paper/90 transition" data-i18n="exp.openCover">
+                  Inspect Your Monograph ($39) →
+                </a>
+                <a id="dossier-secondary-btn" href="/pricing" class="rounded-sm border border-paper/35 px-5 py-2.5 text-center font-mono text-[11px] uppercase tracking-wider text-paper/90 hover:bg-paper/10 transition">
+                  Compare Guest ($39) vs Pass ($49/yr)
+                </a>
+              </div>
+            </div>
+            <div id="dossier-contrast-line" class="border-t border-paper/15 pt-3 font-mono text-[11px] text-paper/75 leading-relaxed">
+              One-Time Guest ($39): Full 5-chapter Webbook + PDF, zero login required · Member Pass ($49/yr): Adds 365-day 12-arena timing calendar + unlimited compatibility + email sync.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LAYER 2: MODEL PROOF & GEOMETRY (FULL TRANSPARENCY)                 -->
+    <!-- =================================================================== -->
+    <div id="view-technical" class="hidden space-y-8">
+      <div class="border border-accent/35 bg-white/70 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
+        <p id="solar-receipt-text" class="text-ink leading-relaxed"></p>
+        <span id="lahiri-badge" class="border border-accent/40 bg-paper px-2.5 py-1 font-mono text-[11px] text-accent"></span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-7 border border-ink/15 bg-white/80 p-5">
+          <div class="mb-3 flex items-center justify-between border-b border-ink/10 pb-2">
+            <h2 class="font-serif text-xl" data-i18n="exp.wheelTitle">12-Sector Structural Wheel (Duang E-Pae)</h2>
+            <span class="font-mono text-[11px] text-muted" data-i18n="exp.wheelHint">Click sector to trace routing</span>
+          </div>
+          <div id="chart-svg-mount"></div>
+          <div id="house-inspector" class="mt-3 border border-ink/15 bg-paper px-4 py-2.5 text-center font-mono text-xs text-ink"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="border border-ink/15 bg-white/80 p-5 space-y-3">
+            <h3 class="font-serif text-lg border-b border-ink/10 pb-2" data-i18n="exp.transitsTitle">Live Long-Cycle Transits</h3>
+            <div id="transits-mount" class="divide-y divide-ink/10 text-xs"></div>
+          </div>
+
+          <div class="border border-ink/15 bg-white/80 p-5 space-y-3">
+            <h3 class="font-serif text-lg border-b border-ink/10 pb-2" data-i18n="exp.pairsTitle">Detected Loops &amp; Planetary Pairs</h3>
+            <div id="pairs-badges" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="border border-ink/15 bg-white/80 p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-ink/10 pb-2">
+              <h3 class="font-serif text-lg" data-i18n="exp.taksaTitle">Secondary Reference (8-Path Taksa)</h3>
+              <div class="flex border border-ink/20 p-0.5 text-[11px] font-mono">
+                <button type="button" id="btn-taksa-yearly" class="bg-ink px-2 py-0.5 text-paper cursor-pointer">Yearly</button>
+                <button type="button" id="btn-taksa-natal" class="px-2 py-0.5 text-muted cursor-pointer">Natal</button>
+              </div>
+            </div>
+            <div id="taksa-grid-mount" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="border border-ink/15 bg-white/80 p-5 sm:p-6 space-y-4">
+        <div class="border-b border-ink/10 pb-3 flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 max-w-2xl">
+            <h2 class="font-serif text-xl" data-i18n="exp.ephemTitle">Siamese Ephemeris &amp; Coordinates</h2>
+            <p class="text-xs text-muted" data-i18n="exp.ephemSub">Deterministic planetary longitudes &amp; motion states. Defaults to Traditional Thai Suriyayat (Mean-Motion + Anto Nathi Saman); switch to True-Sky Lahiri anytime.</p>
+          </div>
+          <div class="inline-flex border border-ink/20 bg-paper p-0.5 font-mono text-[11px] shrink-0" role="group" aria-label="Ephemeris selector">
+            <button type="button" data-set-ephem="suriyayat" class="bg-ink px-2.5 py-1 text-paper cursor-pointer transition">
+              Suriyayat (Default)
+            </button>
+            <button type="button" data-set-ephem="lahiri" class="px-2.5 py-1 text-muted hover:text-ink cursor-pointer transition">
+              True-Sky Lahiri
+            </button>
+          </div>
+        </div>
+        <p id="ephem-methodology-note" class="border-l-2 border-accent/45 bg-paper px-3 py-2 text-xs text-ink/80 leading-relaxed"></p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-ink/20 font-mono text-[11px] uppercase text-muted">
+                <th class="py-2 pr-4">Point</th>
+                <th class="py-2 px-3">Sidereal Sign</th>
+                <th class="py-2 px-3">Degree</th>
+                <th class="py-2 px-3">Sector</th>
+                <th class="py-2 px-3">Motion</th>
+                <th class="py-2 pl-3">Dignity</th>
+              </tr>
+            </thead>
+            <tbody id="ephemeris-tbody" class="divide-y divide-ink/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import { computeBirthReadChart } from '../../engine/index';
+  import { findNextMajorIngressDate } from '../../engine/siamese/transits';
+  import { PLANET_SYMPTOMS } from '../../engine/rules/planet-symptoms';
+  import { translateChartToStory, type BirthReadStory } from '../../engine/rules/story-translator';
+  import { localTimeToUtcIso, formatUtcInTimezone } from '../../lib/timezone';
+  import { renderDuangEPaeSvg, getHouseInspectorText, formatDegMin } from '../../lib/render-duang-epae';
+  import { renderCausalChainSvg } from '../../lib/render-timing-diagrams';
+  import { getPreferredEphemeris, setPreferredEphemeris } from '../../lib/ephemeris-pref';
+  import { resolveCityFromInput, type CityRecord } from '../../lib/city-resolver';
+  import { buildCrossDeviceSyncUrl, hydrateBlueprintFromUrl } from '../../lib/profile-sync';
+  import { buildExplorerConversionCta } from '../../lib/dynamic-cta';
+  import { getUnlockedTier, syncEntitlementFromUrl } from '../../lib/entitlement';
+  import { PLANETS_META, SIGNS_META, TAKSA_ROLE_LABELS } from '../../lib/glyphs';
+  import {
+    DIGNITIES_TH,
+    getPreferredLang,
+    HOUSES_SIAMESE_TH,
+    MOTION_TH,
+    PAIR_TYPE_TH,
+    PLANETS_SIAMESE_TH,
+    SIGNS_SIAMESE_TH,
+    TAKSA_ROLE_TH,
+  } from '../../lib/i18n';
+  import type { BirthReadChartJSON, EphemerisSystem, HouseNumber, TaksaRole } from '../../types/chart';
+
+  let cities: CityRecord[] = [];
+  let currentChart: BirthReadChartJSON | null = null;
+  let currentStory: BirthReadStory | null = null;
+  const _arenaParam = Number(new URLSearchParams(window.location.search).get('arena'));
+  let activeHouse: HouseNumber =
+    Number.isInteger(_arenaParam) && _arenaParam >= 1 && _arenaParam <= 12
+      ? (_arenaParam as HouseNumber)
+      : 1;
+  let taksaMode: 'yearly' | 'natal' = 'yearly';
+
+  const form = document.getElementById('birth-input-form') as HTMLFormElement;
+  const dateEl = document.getElementById('input-date') as HTMLInputElement;
+  const timeEl = document.getElementById('input-time') as HTMLInputElement;
+  const unknownEl = document.getElementById('input-unknown-time') as HTMLInputElement;
+  const customCoordsEl = document.getElementById('input-custom-coords') as HTMLInputElement;
+  const customCoordsPanel = document.getElementById('custom-coords-panel')!;
+  const latEl = document.getElementById('input-lat') as HTMLInputElement;
+  const lngEl = document.getElementById('input-lng') as HTMLInputElement;
+  const tzEl = document.getElementById('input-tz') as HTMLInputElement;
+  const cityWarningEl = document.getElementById('city-warning-banner')!;
+  const copySyncBtn = document.getElementById('btn-copy-sync-link') as HTMLButtonElement | null;
+  const cityEl = document.getElementById('input-city') as HTMLInputElement;
+  const datalistEl = document.getElementById('city-datalist') as HTMLDataListElement;
+
+  const tabStory = document.getElementById('tab-story')!;
+  const tabTech = document.getElementById('tab-technical')!;
+  const viewStory = document.getElementById('view-story')!;
+  const viewTech = document.getElementById('view-technical')!;
+  const jumpToProof = document.getElementById('jump-to-proof')!;
+  const cardOpenProof = document.getElementById('card-open-proof')!;
+
+  const storyHeroTitle = document.getElementById('story-hero-title')!;
+  const storyHeroSubtitle = document.getElementById('story-hero-subtitle')!;
+  const domainBalanceStrip = document.getElementById('domain-balance-strip')!;
+  const houseSelectorList = document.getElementById('house-selector-list')!;
+  const activeHouseCard = document.getElementById('active-house-card')!;
+
+  const cardKicker = document.getElementById('card-house-kicker')!;
+  const cardTitle = document.getElementById('card-house-title')!;
+  const cardTagline = document.getElementById('card-house-tagline')!;
+  const cardToneBadge = document.getElementById('card-tone-badge')!;
+  const cardFlowHeadline = document.getElementById('card-flow-headline')!;
+  const cardStoryBody = document.getElementById('card-story-body')!;
+  const cardNuanceBody = document.getElementById('card-nuance-body')!;
+  const cardMoveBody = document.getElementById('card-move-body')!;
+
+  const toggleArenaTrace = document.getElementById('toggle-arena-trace')!;
+  const arenaTraceDrawer = document.getElementById('arena-trace-drawer')!;
+  const traceChainSvg = document.getElementById('trace-chain-svg');
+  const traceChainLine = document.getElementById('trace-chain-line')!;
+  const traceCausalSteps = document.getElementById('trace-causal-steps')!;
+  const cardTechFootnote = document.getElementById('card-tech-footnote')!;
+
+  const annualTitle = document.getElementById('annual-title')!;
+  const annualBody = document.getElementById('annual-body')!;
+  const annualFlow = document.getElementById('annual-flow')!;
+  const annualBlindspot = document.getElementById('annual-blindspot')!;
+  const toggleAnnualTrace = document.getElementById('toggle-annual-trace')!;
+  const annualTraceDrawer = document.getElementById('annual-trace-drawer')!;
+  const annualTraceCycle = document.getElementById('annual-trace-cycle')!;
+  const annualTraceTransits = document.getElementById('annual-trace-transits')!;
+
+  const svgMount = document.getElementById('chart-svg-mount')!;
+  const inspectorEl = document.getElementById('house-inspector')!;
+  const lahiriBadge = document.getElementById('lahiri-badge')!;
+  const receiptText = document.getElementById('solar-receipt-text')!;
+  const transitsMount = document.getElementById('transits-mount')!;
+  const taksaMount = document.getElementById('taksa-grid-mount')!;
+  const pairsBadges = document.getElementById('pairs-badges')!;
+  const ephemerisTbody = document.getElementById('ephemeris-tbody')!;
+  const btnYearly = document.getElementById('btn-taksa-yearly')!;
+  const btnNatal = document.getElementById('btn-taksa-natal')!;
+
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const SOLAR_DAYS: Record<number, string> = {
+    1: 'Sunday (Sun ๑)', 2: 'Monday (Moon ๒)', 3: 'Tuesday (Mars ๓)',
+    4: 'Wednesday Day (Mercury ๔)', 5: 'Thursday (Jupiter ๕)', 6: 'Friday (Venus ๖)',
+    7: 'Saturday (Saturn ๗)', 8: 'Wednesday Night (Rahu ๘)',
+  };
+
+  function setView(mode: 'story' | 'technical') {
+    if (mode === 'story') {
+      viewStory.classList.remove('hidden');
+      viewTech.classList.add('hidden');
+      tabStory.className = 'flex-1 sm:flex-none text-center bg-ink px-2 sm:px-3 py-1.5 text-paper cursor-pointer transition';
+      tabTech.className = 'flex-1 sm:flex-none text-center px-2 sm:px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition';
+    } else {
+      viewStory.classList.add('hidden');
+      viewTech.classList.remove('hidden');
+      tabTech.className = 'flex-1 sm:flex-none text-center bg-ink px-2 sm:px-3 py-1.5 text-paper cursor-pointer transition';
+      tabStory.className = 'flex-1 sm:flex-none text-center px-2 sm:px-3 py-1.5 text-muted hover:text-ink cursor-pointer transition';
+      if (currentChart) mountSvg(currentChart);
+    }
+  }
+
+  tabStory.addEventListener('click', () => setView('story'));
+  tabTech.addEventListener('click', () => setView('technical'));
+  jumpToProof.addEventListener('click', () => setView('technical'));
+  cardOpenProof.addEventListener('click', () => setView('technical'));
+  unknownEl.addEventListener('change', () => { timeEl.disabled = unknownEl.checked; });
+  customCoordsEl.addEventListener('change', () => {
+    customCoordsPanel.classList.toggle('hidden', !customCoordsEl.checked);
+    if (customCoordsEl.checked && !tzEl.value.trim()) {
+      tzEl.value = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    }
+  });
+  copySyncBtn?.addEventListener('click', async () => {
+    const syncUrl = buildCrossDeviceSyncUrl('/app', false);
+    try {
+      await navigator.clipboard.writeText(syncUrl);
+      copySyncBtn.textContent = 'Copied Link ✓';
+      setTimeout(() => (copySyncBtn.textContent = 'Copy Sync Link'), 2400);
+    } catch {
+      window.prompt('Copy this cross-device sync link:', syncUrl);
+    }
+  });
+
+  function syncTraceLabels() {
+    const isTh = getPreferredLang() === 'th';
+    const isArenaHidden = arenaTraceDrawer.classList.contains('hidden');
+    toggleArenaTrace.textContent = isTh
+      ? isArenaHidden
+        ? 'แกะรอยตรรกะอาจารย์เชียร (วิธีคำนวณ) ↓'
+        : 'ซ่อนหลักฐาน ↑'
+      : isArenaHidden
+      ? 'Trace logic (how this was derived) ↓'
+      : 'Hide derivation ↑';
+
+    const isAnnualHidden = annualTraceDrawer.classList.contains('hidden');
+    toggleAnnualTrace.textContent = isTh
+      ? isAnnualHidden
+        ? 'แกะรอยตรรกะจังหวะปี (อาจารย์เชียร) ↓'
+        : 'ซ่อนหลักฐานจังหวะปี ↑'
+      : isAnnualHidden
+      ? 'Trace timing logic ↓'
+      : 'Hide timing logic ↑';
+  }
+
+  toggleArenaTrace.addEventListener('click', () => {
+    arenaTraceDrawer.classList.toggle('hidden');
+    syncTraceLabels();
+  });
+
+  toggleAnnualTrace.addEventListener('click', () => {
+    annualTraceDrawer.classList.toggle('hidden');
+    syncTraceLabels();
+  });
+
+  function renderActiveHouseCard() {
+    if (!currentStory) return;
+    const lang = getPreferredLang();
+    const isTh = lang === 'th';
+    if (currentStory.houses.length === 0) {
+      activeHouseCard.classList.add('hidden');
+      houseSelectorList.innerHTML = `<p class="col-span-2 text-xs text-muted p-3">${isTh ? 'กรอกเวลาเกิดที่แน่นอนด้านบนเพื่อปลดล็อกทั้ง 12 ด้านของชีวิต' : 'Enter an exact birth time above to unlock all 12 Life Arenas.'}</p>`;
+      return;
+    }
+    activeHouseCard.classList.remove('hidden');
+    const card = currentStory.houses.find((h) => h.house === activeHouse) ?? currentStory.houses[0];
+
+    houseSelectorList.innerHTML = currentStory.houses
+      .map((h) => {
+        const isCurrent = h.house === card.house;
+        const marker =
+          h.energyTone === 'flow'
+            ? `<span class="font-mono text-[11px] font-bold ${isCurrent ? 'text-[#6EE7B7]' : 'text-[var(--bz-success)]'}">+</span>`
+            : h.energyTone === 'growth'
+            ? `<span class="font-mono text-[11px] font-bold ${isCurrent ? 'text-[#FDBA74]' : 'text-[var(--bz-caution)]'}">−</span>`
+            : `<span class="font-mono text-[11px] ${isCurrent ? 'text-paper/60' : 'text-muted'}">●</span>`;
+        return `
+          <button
+            type="button"
+            data-select-house="${h.house}"
+            class="w-full text-left px-3 py-2.5 transition flex items-center justify-between gap-2 cursor-pointer ${
+              isCurrent
+                ? 'bg-ink text-paper'
+                : 'bg-transparent text-ink hover:bg-white/70'
+            }"
+          >
+            <div class="truncate">
+              <span class="font-mono text-[11px] ${isCurrent ? 'text-paper/70' : 'text-muted'} mr-2">${String(h.house).padStart(2, '0')}</span>
+              <span class="text-sm font-medium">${h.shortName}</span>
+            </div>
+            ${marker}
+          </button>
+        `;
+      })
+      .join('');
+
+    houseSelectorList.querySelectorAll('[data-select-house]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHouse = Number(btn.getAttribute('data-select-house')) as HouseNumber;
+        renderActiveHouseCard();
+      });
+    });
+
+    cardKicker.textContent = isTh
+      ? `ด้านที่ ${String(card.house).padStart(2, '0')} จาก 12`
+      : `Arena ${String(card.house).padStart(2, '0')} of 12`;
+    cardTitle.textContent = card.title;
+    cardTagline.textContent = card.tagline;
+    cardToneBadge.textContent = card.energyToneLabel;
+    cardToneBadge.className =
+      card.energyTone === 'flow'
+        ? 'font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 border border-[#2C6A4A]/40 text-[#2C6A4A] bg-[#EFF7F2]'
+        : card.energyTone === 'growth'
+        ? 'font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 border border-accent/40 text-accent bg-accent/5'
+        : 'font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 border border-ink/20 text-muted bg-paper';
+
+    cardFlowHeadline.textContent = card.flowHeadline;
+    cardStoryBody.textContent = card.storyParagraph;
+    cardNuanceBody.innerHTML = '';
+    for (const block of card.nuanceNote.split(/\n\n+/).filter(Boolean)) {
+      const p = document.createElement('p');
+      p.textContent = block;
+      cardNuanceBody.appendChild(p);
+    }
+    cardMoveBody.textContent = card.practicalMove;
+
+    if (traceChainSvg && currentChart) {
+      traceChainSvg.innerHTML = renderCausalChainSvg(currentChart, activeHouse, lang);
+    }
+    traceChainLine.textContent = `${isTh ? 'สายเชื่อม:' : 'Chain:'} ${card.derivation.chainTrace}`;
+    traceCausalSteps.innerHTML = card.derivation.causalSteps
+      .map((s) => `<li>${s}</li>`)
+      .join('');
+    cardTechFootnote.textContent = card.derivation.technicalBasis;
+
+    updateExplorerDynamicCta();
+  }
+
+  function updateExplorerDynamicCta() {
+    if (!currentChart) return;
+    const tier = getUnlockedTier();
+    const cta = buildExplorerConversionCta(currentChart, activeHouse, tier);
+
+    const bridgeText = document.getElementById('card-bridge-text');
+    const bridgeTransits = document.getElementById('card-bridge-transits') as HTMLAnchorElement | null;
+    const bridgeBook = document.getElementById('card-bridge-book') as HTMLAnchorElement | null;
+    if (bridgeText) bridgeText.textContent = cta.arenaBridge.text;
+    if (bridgeTransits) {
+      bridgeTransits.href = cta.arenaBridge.transitsHref;
+      bridgeTransits.textContent = cta.arenaBridge.transitsLabel;
+    }
+    if (bridgeBook) {
+      bridgeBook.href = cta.arenaBridge.bookHref;
+      bridgeBook.textContent = cta.arenaBridge.bookLabel;
+    }
+
+    const kickerEl = document.getElementById('dossier-kicker');
+    const titleEl = document.getElementById('dossier-title');
+    const subEl = document.getElementById('dossier-sub');
+    const chipsEl = document.getElementById('dossier-chips');
+    const primaryBtn = document.getElementById('dossier-primary-btn') as HTMLAnchorElement | null;
+    const secondaryBtn = document.getElementById('dossier-secondary-btn') as HTMLAnchorElement | null;
+    const contrastEl = document.getElementById('dossier-contrast-line');
+
+    if (kickerEl) kickerEl.textContent = cta.kicker;
+    if (titleEl) titleEl.textContent = cta.title;
+    if (subEl) subEl.textContent = cta.subtitle;
+    if (chipsEl) {
+      chipsEl.innerHTML = cta.proofChips
+        .map((chip) => `<span class="border border-paper/25 px-2.5 py-1">${chip}</span>`)
+        .join('');
+    }
+    if (primaryBtn) {
+      primaryBtn.href = cta.primaryHref;
+      primaryBtn.textContent = cta.primaryLabel;
+    }
+    if (secondaryBtn) {
+      secondaryBtn.href = cta.secondaryHref;
+      secondaryBtn.textContent = cta.secondaryLabel;
+    }
+    if (contrastEl) contrastEl.textContent = cta.contrastLine;
+  }
+
+  function mountSvg(chart: BirthReadChartJSON) {
+    const lang = getPreferredLang();
+    svgMount.innerHTML = renderDuangEPaeSvg(chart, chart.ascendant ? activeHouse : null);
+    inspectorEl.textContent =
+      chart.houseLords
+        ? getHouseInspectorText(chart, activeHouse, lang)
+        : lang === 'th'
+        ? 'ไม่ทราบเวลาเกิด — แสดงพิกัดดาวจริงตามดาราศาสตร์เท่านั้น'
+        : 'Birth time unknown — showing True-Sky Sidereal coordinates only.';
+
+    svgMount.querySelectorAll('.duang-sector').forEach((el) => {
+      el.addEventListener('click', () => {
+        const h = Number(el.getAttribute('data-house')) as HouseNumber;
+        if (h && currentChart) {
+          activeHouse = h;
+          mountSvg(currentChart);
+          renderActiveHouseCard();
+        }
+      });
+    });
+  }
+
+  function renderTaksa(chart: BirthReadChartJSON) {
+    const isTh = getPreferredLang() === 'th';
+    const active = taksaMode === 'natal' ? chart.taksa.natal : chart.taksa.yearly;
+    const gridOrder: Array<TaksaRole | 'CENTER'> = [
+      'Kalakini', 'Borivan', 'Ayu', 'Montri', 'CENTER', 'Dech', 'Utsaha', 'Mula', 'Sri',
+    ];
+    taksaMount.innerHTML = gridOrder
+      .map((cell) => {
+        if (cell === 'CENTER') {
+          const r = PLANETS_META[active.ruler];
+          const centerMode = isTh ? (taksaMode === 'natal' ? 'ทักษาเดิม' : 'ทักษาจร') : taksaMode;
+          const centerName = isTh ? PLANETS_SIAMESE_TH[active.ruler] : r.en;
+          return `<div class="flex flex-col items-center justify-center border border-ink/30 bg-paper p-2 text-center"><span class="font-mono text-[10px] uppercase text-muted">${centerMode}</span><span class="font-serif text-sm font-semibold">${centerName}</span><span class="font-mono text-xs text-accent">${r.thaiNumeral}</span></div>`;
+        }
+        const pId = active.roles[cell];
+        const pMeta = PLANETS_META[pId];
+        const rMeta = TAKSA_ROLE_LABELS[cell];
+        const roleTxt = isTh ? TAKSA_ROLE_TH[cell] : rMeta.siamese;
+        const pName = isTh ? PLANETS_SIAMESE_TH[pId] : pMeta.en;
+        return `<div class="border border-ink/15 bg-paper/60 p-2"><div class="flex justify-between font-mono text-[10px] text-muted"><span>${roleTxt}</span><span class="font-bold text-ink">${pMeta.thaiNumeral}</span></div><div class="mt-0.5 font-serif text-xs font-medium">${pName}</div></div>`;
+      })
+      .join('');
+  }
+
+  const DOMAIN_LABEL_TH: Record<string, string> = {
+    Self: 'ตัวตนหลัก',
+    Wealth: 'การเงิน',
+    Career: 'การงาน',
+    Relationships: 'คู่ค้า / ความรัก',
+  };
+
+  function renderAll(chart: BirthReadChartJSON) {
+    const lang = getPreferredLang();
+    const isTh = lang === 'th';
+    currentChart = chart;
+    currentStory = translateChartToStory(chart, { lang });
+    syncTraceLabels();
+
+    storyHeroTitle.textContent = currentStory.heroTitle;
+    storyHeroSubtitle.textContent = currentStory.heroSubtitle;
+
+    // Compact structural balance strip (Layer 1 — clear polarity, signed score & 6px meter)
+    if (chart.synthesisSignals.length > 0) {
+      domainBalanceStrip.innerHTML = chart.synthesisSignals
+        .map((sig) => {
+          const isPositive = sig.netScore >= 45;
+          const isBalanced = sig.netScore >= 15 && sig.netScore < 45;
+          const cardCls = isPositive ? 'br-card-positive' : isBalanced ? 'br-card-signal' : 'br-card-caution';
+          const toneAttr = isPositive ? 'positive' : isBalanced ? 'signal' : 'caution';
+          const colorCls = isPositive
+            ? 'text-[var(--bz-success)]'
+            : isBalanced
+            ? 'text-accent'
+            : 'text-[var(--bz-caution)]';
+          const label = isTh
+            ? isPositive
+              ? '+ เด่นมาก'
+              : isBalanced
+              ? '● สมดุล'
+              : '− แรงต้าน'
+            : isPositive
+            ? '+ High Flow'
+            : isBalanced
+            ? '● Balanced'
+            : '− Friction';
+          const domName = isTh ? DOMAIN_LABEL_TH[sig.domain] ?? sig.domain : sig.domain;
+          const scoreDisplay = `${sig.netScore >= 0 ? '+' : ''}${Math.round(sig.netScore)}`;
+          const barWidth = Math.max(12, Math.min(100, sig.netScore + 20));
+          return `
+            <div class="${cardCls} p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-muted">${domName}</div>
+                  <div class="font-mono text-[10px] font-semibold ${colorCls}">${label}</div>
+                </div>
+                <span class="font-serif text-2xl leading-none font-semibold tabular-nums ${colorCls}">${scoreDisplay}</span>
+              </div>
+              <div class="br-meter-track">
+                <div class="br-meter-fill" data-tone="${toneAttr}" style="width:${barWidth}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    } else {
+      domainBalanceStrip.innerHTML = '';
+    }
+
+    annualTitle.textContent = currentStory.annualFocusTitle;
+    annualBody.textContent = currentStory.annualFocusBody;
+    annualFlow.textContent = currentStory.annualFlowTip;
+    annualBlindspot.textContent = currentStory.annualBlindSpotTip;
+    annualTraceCycle.textContent = currentStory.annualDerivation.cycleRuleId
+      ? `${isTh ? 'กฎวัยจร:' : 'Cycle Rule:'} ${currentStory.annualDerivation.cycleRuleId} (${isTh ? 'อายุย่างปีที่' : 'Counting Year'} ${currentStory.annualDerivation.countingAge})`
+      : `${isTh ? 'อายุย่างปีที่' : 'Counting Year'} ${currentStory.annualDerivation.countingAge}`;
+    annualTraceTransits.innerHTML = currentStory.annualDerivation.activeTransitNotes
+      .map((n) => `<li>${n}</li>`)
+      .join('');
+
+    renderActiveHouseCard();
+
+    // 2-Card First Impression Summary (Pure Acharn Chian: H1 Tanu vs H6/H8/H12 pressure & failureMode)
+    const fiStrip = document.getElementById('first-impression-strip');
+    const fiOuterTitle = document.getElementById('fi-outer-title');
+    const fiOuterBody = document.getElementById('fi-outer-body');
+    const fiInnerTitle = document.getElementById('fi-inner-title');
+    const fiInnerBody = document.getElementById('fi-inner-body');
+    if (fiStrip && chart.meta.birthTimeKnown && chart.houseLords && currentStory.houses.length >= 12) {
+      const h1 = currentStory.houses.find((h) => h.house === 1)!;
+      const l1Dest = chart.houseLords[1].placedInHouse;
+      const stressCandidates: HouseNumber[] = [6, 8, 12];
+      let stressH: HouseNumber = stressCandidates.includes(l1Dest)
+        ? l1Dest
+        : stressCandidates.sort(
+            (a, b) =>
+              (chart.houseOccupants?.[b]?.length ?? 0) - (chart.houseOccupants?.[a]?.length ?? 0)
+          )[0];
+      const stressCard = currentStory.houses.find((h) => h.house === stressH)!;
+      const stressLord = chart.houseLords[stressH].lord;
+      if (fiOuterTitle) fiOuterTitle.textContent = h1.flowHeadline;
+      if (fiOuterBody) fiOuterBody.textContent = h1.storyParagraph.split(/(?<=\.)\s+/)[0] || h1.storyParagraph;
+      if (fiInnerTitle) fiInnerTitle.textContent = `${stressCard.shortName} · ${stressCard.flowHeadline}`;
+      if (fiInnerBody) fiInnerBody.textContent = PLANET_SYMPTOMS[stressLord].failureMode;
+      fiStrip.classList.remove('hidden');
+    } else if (fiStrip) {
+      fiStrip.classList.add('hidden');
+    }
+
+    // Layer 2: Technical Model Proof
+    const isSuri = chart.meta.ephemeris === 'suriyayat';
+    lahiriBadge.textContent = isTh
+      ? isSuri
+        ? `คัมภีร์สุริยยาตร์ (-${chart.meta.ayanamsaDegrees.toFixed(2)}°) · อันโตนาทีสามัญ · สายอาจารย์เชียร`
+        : `ดาราศาสตร์จริง ลาหิรี (-${chart.meta.ayanamsaDegrees.toFixed(2)}°) · สายอาจารย์เชียร`
+      : isSuri
+      ? `Thai Suriyayat (-${chart.meta.ayanamsaDegrees.toFixed(2)}° · Anto Nathi) · ${chart.meta.methodology}`
+      : `True-Sky Sidereal (-${chart.meta.ayanamsaDegrees.toFixed(2)}° Lahiri) · ${chart.meta.methodology}`;
+    const ephemNoteEl = document.getElementById('ephem-methodology-note');
+    if (ephemNoteEl) {
+      ephemNoteEl.textContent = isTh
+        ? isSuri
+          ? 'หมายเหตุวิธีคำนวณ: ค่าเริ่มต้นใช้คัมภีร์สุริยยาตร์และพระมานัตต์แบบดั้งเดิมของไทย ร่วมกับลัคนาอันโตนาทีสามัญ (สมผุสอาทิตย์อุทัย ปรับเวลาท้องถิ่น) เพื่อให้ตรงกับสถิติการพยากรณ์ของสายอาจารย์เชียรโดยตรง'
+          : 'หมายเหตุวิธีคำนวณ: กำลังแสดงผลด้วยระบบปฏิทินดาราศาสตร์สากล (True-Sky Lahiri Sidereal) และลัคนาเวลานักษัตรตามเส้นขอบฟ้าจริง'
+        : isSuri
+        ? 'Note on Calculation: BirthRead defaults to the Traditional Thai Suriyayat (Mean-Motion Ephemeris & Anto Nathi Saman Lagna)—a centuries-old symbolic clock calibrated specifically for Acharn Chian whole-sign house-chain interpretation. Switch to True-Sky Lahiri above anytime.'
+        : 'Note on Calculation: Currently inspecting True-Sky Lahiri Sidereal coordinates (physical astronomy ephemeris adjusted for axial precession) with spherical horizon Lagna.';
+    }
+    syncEphemButtons();
+    const r = chart.solarDayReceipt;
+    const sunriseStr = formatUtcInTimezone(r.localSunriseIso, chart.meta.ianaTimezone);
+    receiptText.innerHTML = isTh
+      ? `<strong>หลักฐานวันเกิดทางสุริยคติ:</strong> ${WEEKDAYS[r.civilWeekday]} → <strong>${SOLAR_DAYS[r.solarDayIndex]}</strong> (อาทิตย์ขึ้น ${sunriseStr}${r.shiftedBeforeSunrise ? ' · เกิดก่อนย่ำรุ่งปัดเป็นวันก่อนหน้า' : ''}${r.isWednesdayNight ? ' · พุธกลางคืน (ราหู)' : ''})`
+      : `<strong>Astronomical Receipt:</strong> Civil ${WEEKDAYS[r.civilWeekday]} → <strong>${SOLAR_DAYS[r.solarDayIndex]}</strong> (Local sunrise ${sunriseStr}${r.shiftedBeforeSunrise ? ' · pre-dawn shift' : ''}${r.isWednesdayNight ? ' · after sunset Rahu period' : ''})`;
+
+    mountSvg(chart);
+    renderTaksa(chart);
+
+    // Transits table in Model Proof (with exact next ingress date)
+    if (chart.transits) {
+      const baseTransitDate = new Date(chart.transits.targetUtcIso);
+      transitsMount.innerHTML = Object.values(chart.transits.planets)
+        .map((tp) => {
+          const pMeta = PLANETS_META[tp.id];
+          const sMeta = SIGNS_META[tp.signIndex];
+          const pName = isTh ? PLANETS_SIAMESE_TH[tp.id] : pMeta.en;
+          const mState = isTh ? MOTION_TH[tp.motionState] : tp.motionState;
+          const owns = tp.ownsNatalHouses.length
+            ? isTh
+              ? `เจ้าเรือน: ${tp.ownsNatalHouses.map((h) => HOUSES_SIAMESE_TH[h]).join(', ')}`
+              : `Owns H${tp.ownsNatalHouses.join(', H')}`
+            : isTh
+            ? 'ดาวจรภายนอก'
+            : 'Outer Trigger';
+          const signTxt = isTh ? `ราศี${SIGNS_SIAMESE_TH[tp.signIndex]}` : sMeta.en;
+          const hTxt = tp.natalHouse ? (isTh ? ` · ${HOUSES_SIAMESE_TH[tp.natalHouse]}` : ` · H${tp.natalHouse}`) : '';
+          const nextIngress = findNextMajorIngressDate(tp.id, baseTransitDate, chart.meta.ephemeris);
+          const nextLine = nextIngress
+            ? `<div class="text-[10px] text-muted mt-0.5">${isTh ? 'ย้ายราศีถัดไป:' : 'Next shift:'} ${nextIngress.dateIso} → ${isTh ? SIGNS_SIAMESE_TH[nextIngress.toSignIndex] : SIGNS_META[nextIngress.toSignIndex].short}</div>`
+            : '';
+          return `
+            <div class="py-2 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-medium text-ink"><span class="text-accent font-serif mr-1.5">${pMeta.thaiNumeral}</span>${pName} <span class="font-mono text-[10px] text-muted">(${mState})</span></div>
+                <div class="text-[11px] text-muted">${owns}</div>
+                ${nextLine}
+              </div>
+              <div class="text-right font-mono text-[11px]">
+                <div class="text-ink">${signTxt}${hTxt}</div>
+                ${tp.hitsWaiJornHouse ? `<div class="text-[#2C6A4A]">${isTh ? 'ทับเรือนวัยจร' : 'Hits Wai Jorn'}</div>` : tp.hitsNatalLagna ? `<div class="text-accent">${isTh ? 'ทับลัคนาเดิม' : 'Hits Lagna'}</div>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    const badgeItems = [
+      ...chart.exchanges.map((ex) => `<span class="border border-accent/50 bg-accent/5 px-2 py-0.5 font-mono text-[11px] text-accent">${isTh ? `ปริวรรต: ${ex.houses.map((h) => HOUSES_SIAMESE_TH[h]).join('↔')}` : ex.ruleId}</span>`),
+      ...chart.planetaryPairs
+        .filter((p) => p.strength === 'Primary')
+        .map((p) => `<span class="border border-ink/20 bg-paper px-2 py-0.5 font-mono text-[11px]">${isTh ? `${PAIR_TYPE_TH[p.pairType]}: ${PLANETS_SIAMESE_TH[p.planets[0]]}+${PLANETS_SIAMESE_TH[p.planets[1]]}` : `${p.pairType}: ${p.planets[0]}+${p.planets[1]} (${p.relation})`}</span>`),
+    ];
+    pairsBadges.innerHTML = badgeItems.length
+      ? badgeItems.join('')
+      : `<span class="text-xs text-muted">${isTh ? 'ไม่พบปริวรรตเกษตรหรือคู่ดาวกุม/เล็งหลัก' : 'No primary exchange loops or conjunction/opposition pairs detected.'}</span>`;
+
+    ephemerisTbody.innerHTML = Object.values(chart.planets)
+      .map((pl) => {
+        const pMeta = PLANETS_META[pl.id];
+        const sMeta = SIGNS_META[pl.signIndex];
+        const pName = isTh ? PLANETS_SIAMESE_TH[pl.id] : pMeta.en;
+        const sName = isTh ? SIGNS_SIAMESE_TH[pl.signIndex] : sMeta.en;
+        const hLabel = pl.house ? (isTh ? `H${pl.house} (${HOUSES_SIAMESE_TH[pl.house]})` : `H${pl.house}`) : '—';
+        const mLabel = isTh ? MOTION_TH[pl.motionState] : pl.motionState;
+        const dLabel = isTh ? pl.dignities.map((d) => DIGNITIES_TH[d]).join(', ') || '—' : pl.dignities.join(', ') || '—';
+        return `
+          <tr>
+            <td class="py-2 pr-4 font-medium"><span class="inline-block w-5 font-serif text-accent">${pMeta.thaiNumeral}</span>${pName}</td>
+            <td class="py-2 px-3" style="color:${sMeta.elementColor}">${sName}</td>
+            <td class="py-2 px-3 font-mono text-xs">${formatDegMin(pl.longitudeSidereal)}</td>
+            <td class="py-2 px-3 font-mono text-xs">${hLabel}</td>
+            <td class="py-2 px-3 font-mono text-xs text-muted">${mLabel}</td>
+            <td class="py-2 pl-3 text-xs">${dLabel}</td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  function syncEphemButtons() {
+    const active = getPreferredEphemeris();
+    document.querySelectorAll('[data-set-ephem]').forEach((el) => {
+      const match = el.getAttribute('data-set-ephem') === active;
+      el.setAttribute('aria-pressed', match ? 'true' : 'false');
+      el.className = match
+        ? 'bg-ink px-2 py-0.5 text-paper cursor-pointer transition'
+        : 'px-2 py-0.5 text-muted hover:text-ink cursor-pointer transition';
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement)?.closest('[data-set-ephem]');
+    if (!target) return;
+    const sys = (target.getAttribute('data-set-ephem') as EphemerisSystem) || 'suriyayat';
+    setPreferredEphemeris(sys);
+    syncEphemButtons();
+    if (cities.length) runCalculation();
+  });
+
+  window.addEventListener('birthread-lang-change', () => {
+    if (currentChart) renderAll(currentChart);
+  });
+
+  function runCalculation() {
+    const resolved = resolveCityFromInput(cityEl.value, cities, {
+      enabled: customCoordsEl.checked,
+      lat: Number(latEl.value),
+      lng: Number(lngEl.value),
+      tz: tzEl.value,
+      label: cityEl.value,
+    });
+    const matched = resolved.city;
+    if (resolved.warning) {
+      cityWarningEl.textContent = resolved.warning;
+      cityWarningEl.classList.remove('hidden');
+    } else {
+      cityWarningEl.classList.add('hidden');
+    }
+
+    if (!customCoordsEl.checked) {
+      latEl.value = String(matched.lat);
+      lngEl.value = String(matched.lng);
+      tzEl.value = matched.tz;
+    }
+
+    const birthTimeKnown = !unknownEl.checked;
+    const timeVal = birthTimeKnown ? timeEl.value || '12:00' : '12:00';
+    const utcIso = localTimeToUtcIso(dateEl.value, timeVal, matched.tz);
+    const ephemeris = getPreferredEphemeris();
+    const input = { utcIso, ianaTimezone: matched.tz, latitude: matched.lat, longitude: matched.lng, birthTimeKnown, ephemeris };
+
+    const displayCity =
+      resolved.matchKind === 'manual' ? matched.name : `${matched.name}, ${matched.country}`;
+    localStorage.setItem(
+      'birthread_guest_input',
+      JSON.stringify({
+        ...input,
+        date: dateEl.value,
+        time: timeVal,
+        city: displayCity,
+        isCustomCoords: resolved.matchKind === 'manual',
+      })
+    );
+    renderAll(computeBirthReadChart(input));
+  }
+
+  btnYearly.addEventListener('click', () => {
+    taksaMode = 'yearly';
+    btnYearly.className = 'bg-ink px-2 py-0.5 text-paper cursor-pointer';
+    btnNatal.className = 'px-2 py-0.5 text-muted cursor-pointer';
+    if (currentChart) renderTaksa(currentChart);
+  });
+  btnNatal.addEventListener('click', () => {
+    taksaMode = 'natal';
+    btnNatal.className = 'bg-ink px-2 py-0.5 text-paper cursor-pointer';
+    btnYearly.className = 'px-2 py-0.5 text-muted cursor-pointer';
+    if (currentChart) renderTaksa(currentChart);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); runCalculation(); });
+
+  hydrateBlueprintFromUrl();
+  syncEntitlementFromUrl().then(() => {
+    updateExplorerDynamicCta();
+  });
+  fetch('/data/cities.json')
+    .then((r) => r.json())
+    .then((data: CityRecord[]) => {
+      cities = data;
+      datalistEl.innerHTML = cities.map((c) => `<option value="${c.name}, ${c.country}"></option>`).join('');
+      const saved = localStorage.getItem('birthread_guest_input');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.date) dateEl.value = parsed.date;
+          if (parsed.time) timeEl.value = parsed.time;
+          if (parsed.city) cityEl.value = parsed.city;
+          unknownEl.checked = parsed.birthTimeKnown === false;
+          timeEl.disabled = unknownEl.checked;
+          if (parsed.isCustomCoords && typeof parsed.latitude === 'number') {
+            customCoordsEl.checked = true;
+            customCoordsPanel.classList.remove('hidden');
+            latEl.value = String(parsed.latitude);
+            lngEl.value = String(parsed.longitude);
+            tzEl.value = parsed.ianaTimezone || 'UTC';
+          }
+        } catch {}
+      }
+      runCalculation();
+    });
+</script>

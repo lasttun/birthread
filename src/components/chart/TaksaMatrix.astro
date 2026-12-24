@@ -1,0 +1,56 @@
+---
+import type { BirthReadChartJSON, TaksaRole } from '../../types/chart';
+import { PLANETS_META, TAKSA_ROLE_LABELS } from '../../lib/glyphs';
+
+interface Props {
+  chart: BirthReadChartJSON;
+  mode?: 'natal' | 'yearly';
+}
+const { chart, mode = 'yearly' } = Astro.props;
+const activeTaksa = mode === 'natal' ? chart.taksa.natal : chart.taksa.yearly;
+
+// Traditional 3x3 compass layout around center
+const gridOrder: Array<TaksaRole | 'CENTER'> = [
+  'Kalakini', 'Borivan', 'Ayu',
+  'Montri',   'CENTER',  'Dech',
+  'Utsaha',   'Mula',    'Sri',
+];
+---
+<div class="rounded-xl border border-ink/10 bg-white/60 p-4 sm:p-5">
+  <div class="mb-3 flex items-center justify-between">
+    <h3 class="font-serif text-lg">8-Path Taksa Compass ({mode === 'natal' ? 'Natal' : 'Yearly'})</h3>
+    <span class="font-mono text-xs text-muted">Ruler: {PLANETS_META[activeTaksa.ruler].en} ({PLANETS_META[activeTaksa.ruler].thaiNumeral})</span>
+  </div>
+  <div class="grid grid-cols-3 gap-2">
+    {gridOrder.map((cell) => {
+      if (cell === 'CENTER') {
+        return (
+          <div class="flex flex-col items-center justify-center rounded-lg border border-ink/15 bg-paper p-3 text-center">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Active Ruler</span>
+            <span class="mt-1 font-serif text-base font-medium">{PLANETS_META[activeTaksa.ruler].en}</span>
+            <span class="font-mono text-xs text-accent">{PLANETS_META[activeTaksa.ruler].thaiNumeral}</span>
+          </div>
+        );
+      }
+      const planetId = activeTaksa.roles[cell];
+      const pMeta = PLANETS_META[planetId];
+      const rMeta = TAKSA_ROLE_LABELS[cell];
+      const toneClass =
+        rMeta.tone === 'positive'
+          ? 'border-[#2C6A4A]/30 bg-[#2C6A4A]/5'
+          : rMeta.tone === 'friction'
+          ? 'border-[#9E3223]/30 bg-[#9E3223]/5'
+          : 'border-ink/10 bg-paper/60';
+      return (
+        <div class={`rounded-lg border p-2.5 ${toneClass}`}>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase text-muted">{rMeta.siamese}</span>
+            <span class="font-mono text-xs font-semibold">{pMeta.thaiNumeral}</span>
+          </div>
+          <div class="mt-1 font-serif text-sm font-medium">{pMeta.en}</div>
+          <div class="text-[11px] text-muted">{rMeta.en}</div>
+        </div>
+      );
+    })}
+  </div>
+</div>

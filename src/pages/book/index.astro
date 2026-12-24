@@ -1,0 +1,374 @@
+﻿---
+import WebbookLayout from '../../layouts/WebbookLayout.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { computeBirthReadChart } from '../../engine/index';
+import { buildMonograph } from '../../engine/book/monograph';
+import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+
+const defaultChart = computeBirthReadChart({
+  utcIso: '1991-02-20T12:58:00Z',
+  ianaTimezone: 'Asia/Bangkok',
+  latitude: 18.7883,
+  longitude: 98.9853,
+  birthTimeKnown: true,
+  ageYears: 35,
+  transitDateIso: '2026-12-16T17:00:00Z',
+});
+const defaultMonograph = buildMonograph(defaultChart);
+const frontispieceSvg = renderDuangEPaeSvg(defaultChart, 1, { secularLabels: true });
+---
+<WebbookLayout title="Personal Operating Monograph — BirthRead">
+  <section class="mx-auto max-w-5xl px-6 py-14 sm:py-18 space-y-12">
+    <!-- Active Profile, Ownership Status & Cover Name Bar -->
+    <div id="monograph-status-bar" class="no-print br-card-signal p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="monograph-ownership-pill" class="border border-accent/40 bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">Preview · Ch.01 Free</span>
+          <span id="monograph-profile-badge" class="text-ink">
+            Specimen Edition · 1991-02-20 · Chiang Mai (set yours in Explorer)
+          </span>
+        </div>
+        <a href="/app" class="inline-block text-accent underline underline-offset-4 hover:text-ink">
+          Edit birth coordinates →
+        </a>
+      </div>
+      <label class="flex items-center gap-2">
+        <span class="text-muted uppercase">Cover Name:</span>
+        <input
+          id="owner-name-input"
+          type="text"
+          placeholder="Your name..."
+          class="rounded-sm border border-ink/25 bg-paper px-2.5 py-1.5 text-xs font-sans text-ink focus:border-accent focus:outline-none w-44"
+        />
+      </label>
+    </div>
+
+    <!-- Monograph Cover / Frontispiece -->
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center border-t-3 border-t-ink border-b border-ink/20 pt-8 pb-14">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="flex items-center gap-3.5">
+          <BrandLogo variant="plum" size={50} />
+          <div class="font-mono text-[11px] uppercase tracking-widest text-accent">
+            BirthRead Monograph Series · Executive Dossier
+          </div>
+        </div>
+        <h1 id="monograph-title" class="font-serif text-4xl sm:text-5xl leading-[1.1] text-ink">
+          {defaultMonograph.title}
+        </h1>
+        <p id="monograph-subtitle" class="font-serif text-xl text-muted">
+          {defaultMonograph.subtitle}
+        </p>
+        <p id="monograph-meta" class="font-mono text-xs text-muted border-t border-ink/10 pt-4">
+          {defaultMonograph.metaLine}
+        </p>
+        <p class="max-w-[60ch] text-sm leading-relaxed text-ink/85">
+          A complete 12-arena operating manual covering work and resource chains, partner fit, your full 12-year timing roadmap, eight personalized If–Then rules, and a verifiable coordinate ledger.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a
+            href="/book/1"
+            class="rounded-sm bg-ink px-6 py-3 font-mono text-xs uppercase tracking-wider text-paper hover:bg-ink/90 transition"
+          >
+            Begin Chapter 01 (Free) →
+          </a>
+          <a
+            href="/book/full"
+            class="rounded-sm border border-ink/30 px-5 py-3 font-mono text-xs uppercase tracking-wider text-ink hover:border-ink transition"
+          >
+            Complete Print Edition (PDF)
+          </a>
+          <a
+            id="book-cover-pricing-btn"
+            href="/pricing"
+            class="rounded-sm border border-accent/40 px-5 py-3 font-mono text-xs uppercase tracking-wider text-accent hover:bg-accent/5 transition"
+          >
+            Unlock as Guest ($39) · No Account Required →
+          </a>
+        </div>
+        <div id="access-link-banner" class="hidden border-l-2 border-[#2C6A4A] bg-[#EFF7F2] px-4 py-3 text-xs space-y-1">
+          <div class="font-mono uppercase tracking-wider text-[#2C6A4A] font-semibold">Full Access Active · Cross-Device Recovery Link</div>
+          <p class="text-ink/85">Save this private link to open your Monograph on any computer or phone:</p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input id="access-link-url" type="text" readonly class="flex-1 min-w-[200px] border border-[#2C6A4A]/30 bg-white px-2 py-1 font-mono text-[11px] text-ink" />
+            <button type="button" id="copy-access-link" class="border border-[#2C6A4A] px-2.5 py-1 font-mono text-[11px] text-[#2C6A4A] hover:bg-[#2C6A4A] hover:text-white transition cursor-pointer">Copy Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 border border-ink/20 bg-white/70 p-4">
+        <div class="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-muted border-b border-ink/10 pb-1.5">
+          <span>Frontispiece Plate</span>
+          <span>12-Sector Model</span>
+        </div>
+        <div id="frontispiece-svg" set:html={frontispieceSvg} />
+      </div>
+    </div>
+
+    <!-- Personalized Endowment & Guest vs Member Contrast Strip -->
+    <div id="book-endowment-band" class="border border-ink/20 bg-white/80 p-6 sm:p-7 space-y-5">
+      <div class="space-y-1.5 max-w-[66ch]">
+        <div id="book-endow-kicker" class="font-mono text-[11px] uppercase tracking-widest text-accent">
+          Your Personalized Edition Is Already Compiled
+        </div>
+        <h2 id="book-endow-title" class="font-serif text-2xl text-ink">
+          5 tailored chapters and structural decision matrices are built from your coordinates.
+        </h2>
+        <p id="book-endow-sub" class="text-sm text-muted leading-relaxed">
+          Chapter 01 is open to read right now. Unlock Chapters 02–05 instantly as a Guest—no account or password needed.
+        </p>
+      </div>
+
+      <div id="book-contrast-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <a href="/pricing" id="book-guest-card" class="block border border-ink/30 bg-paper p-4 hover:border-ink transition space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+            <span>Guest Option · Zero Login</span>
+            <span class="text-ink font-semibold">Instant PDF Link</span>
+          </div>
+          <div id="book-guest-title" class="font-serif text-lg text-ink">$39 One-Time · Guest Webbook + PDF</div>
+          <p id="book-guest-sub" class="text-xs text-muted leading-relaxed">
+            No account required. Instant access to Chapters 02–05, Appendix A ledger &amp; clean PDF export with a private recovery link.
+          </p>
+        </a>
+
+        <a href="/pricing" id="book-member-card" class="block border border-ink bg-ink text-paper p-4 hover:bg-ink/95 transition space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-paper/75">
+            <span>Best Value Contrast</span>
+            <span class="text-paper font-semibold">+$10/yr Upgrade</span>
+          </div>
+          <div id="book-member-title" class="font-serif text-lg text-paper">Or +$10/yr ($49/yr Pass) · Everything + Live Daily Timing</div>
+          <p id="book-member-sub" class="text-xs text-paper/80 leading-relaxed">
+            Includes the full $39 Monograph + 365-day 12-arena timing calendar + unlimited partner comparisons + email cloud recovery.
+          </p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Monograph Table of Contents -->
+    <div class="space-y-6">
+      <div class="flex items-baseline justify-between border-b border-ink/15 pb-3">
+        <h2 class="font-serif text-2xl text-ink">Contents</h2>
+        <span class="font-mono text-[11px] uppercase tracking-wider text-muted">5 Chapters + Appendix A · Print-Ready</span>
+      </div>
+      <div id="monograph-toc" class="divide-y divide-ink/15 border-b border-ink/15">
+        {defaultMonograph.chapters.map((ch) => (
+          <a
+            href={`/book/${ch.slug}`}
+            class="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 hover:bg-white/60 px-2 transition group"
+          >
+            <div class="flex gap-5 items-baseline">
+              <span class="font-mono text-xs font-semibold text-accent shrink-0">CH.0{ch.number}</span>
+              <div>
+                <h3 class="font-serif text-xl text-ink group-hover:underline underline-offset-4">{ch.title}</h3>
+                <p class="mt-1 text-sm text-muted">{ch.subtitle}</p>
+              </div>
+            </div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
+              {ch.isFreePreview ? 'Free Preview →' : 'Full Edition →'}
+            </span>
+          </a>
+        ))}
+        <a
+          href="/book/full"
+          class="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 hover:bg-white/60 px-2 transition group"
+        >
+          <div class="flex gap-5 items-baseline">
+            <span class="font-mono text-xs font-semibold text-accent shrink-0">APP.A</span>
+            <div>
+              <h3 class="font-serif text-xl text-ink group-hover:underline underline-offset-4">Astronomical &amp; Structural Audit</h3>
+              <p class="mt-1 text-sm text-muted">Full coordinate ledger, 12-sector routing table, and geometric proof wheel</p>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
+            In Complete Edition →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</WebbookLayout>
+
+<script>
+  import { computeBirthReadChart } from '../../engine/index';
+  import { buildMonograph } from '../../engine/book/monograph';
+  import { getUnlockedTier, isMonographEntitled, syncEntitlementFromUrl } from '../../lib/entitlement';
+  import { renderDuangEPaeSvg } from '../../lib/render-duang-epae';
+  import { getPreferredEphemeris } from '../../lib/ephemeris-pref';
+  import { buildCrossDeviceSyncUrl, hydrateBlueprintFromUrl } from '../../lib/profile-sync';
+  import { buildBookConversionSummary } from '../../lib/dynamic-cta';
+
+  const ownerInput = document.getElementById('owner-name-input') as HTMLInputElement;
+  const savedName = localStorage.getItem('birthread_owner_name') || '';
+  if (ownerInput && savedName) ownerInput.value = savedName;
+
+  function renderAccessBanner() {
+    const token = localStorage.getItem('birthread_access_token');
+    const banner = document.getElementById('access-link-banner');
+    const urlInput = document.getElementById('access-link-url') as HTMLInputElement | null;
+    if (token && banner && urlInput) {
+      urlInput.value = buildCrossDeviceSyncUrl('/book', true);
+      banner.classList.remove('hidden');
+    }
+    const statusBar = document.getElementById('monograph-status-bar');
+    const ownershipPill = document.getElementById('monograph-ownership-pill');
+    const tier = getUnlockedTier();
+    if (tier === 'annual_pass' || tier === 'monograph') {
+      if (statusBar) {
+        statusBar.classList.remove('br-card-signal');
+        statusBar.classList.add('br-card-positive');
+      }
+      if (ownershipPill) {
+        ownershipPill.className = 'bg-[var(--bz-success)] text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider';
+        ownershipPill.textContent = tier === 'annual_pass' ? 'Annual Pass Active ✓ · Full Edition' : 'Owned ✓ · Full 5 Chapters';
+      }
+    }
+  }
+
+  function refreshCover() {
+    hydrateBlueprintFromUrl();
+    const ownerName = ownerInput?.value.trim() || '';
+    const saved = localStorage.getItem('birthread_guest_input');
+    const demoUnlocked = isMonographEntitled();
+
+    const ephemeris = getPreferredEphemeris();
+    let chartInput = {
+      utcIso: '1991-02-20T12:58:00Z',
+      ianaTimezone: 'Asia/Bangkok',
+      latitude: 18.7883,
+      longitude: 98.9853,
+      birthTimeKnown: true,
+      ageYears: 35 as number | undefined,
+      transitDateIso: '2026-12-16T17:00:00Z' as string | undefined,
+      ephemeris,
+    };
+
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.utcIso && typeof parsed.latitude === 'number') {
+          chartInput = {
+            utcIso: parsed.utcIso,
+            ianaTimezone: parsed.ianaTimezone || 'UTC',
+            latitude: parsed.latitude,
+            longitude: parsed.longitude,
+            birthTimeKnown: parsed.birthTimeKnown !== false,
+            ageYears: undefined,
+            transitDateIso: undefined,
+            ephemeris,
+          };
+          const badge = document.getElementById('monograph-profile-badge');
+          if (badge) {
+            badge.textContent = `Personalized Edition · ${parsed.date ?? ''} ${parsed.birthTimeKnown === false ? '(Time Unknown)' : parsed.time ?? ''} · ${parsed.city ?? ''}`;
+          }
+        }
+      } catch {}
+    }
+
+    const chart = computeBirthReadChart(chartInput);
+    const monograph = buildMonograph(chart, { ownerName });
+    const tier = getUnlockedTier();
+    const summary = buildBookConversionSummary(chart, monograph, tier);
+
+    const titleEl = document.getElementById('monograph-title');
+    const subEl = document.getElementById('monograph-subtitle');
+    const metaEl = document.getElementById('monograph-meta');
+    const svgEl = document.getElementById('frontispiece-svg');
+    const tocEl = document.getElementById('monograph-toc');
+
+    const endowKicker = document.getElementById('book-endow-kicker');
+    const endowTitle = document.getElementById('book-endow-title');
+    const endowSub = document.getElementById('book-endow-sub');
+    const contrastGrid = document.getElementById('book-contrast-grid');
+    const guestTitle = document.getElementById('book-guest-title');
+    const guestSub = document.getElementById('book-guest-sub');
+    const memberTitle = document.getElementById('book-member-title');
+    const memberSub = document.getElementById('book-member-sub');
+    const coverPricingBtn = document.getElementById('book-cover-pricing-btn');
+
+    if (endowKicker) endowKicker.textContent = summary.endowmentKicker;
+    if (endowTitle) endowTitle.textContent = summary.endowmentTitle;
+    if (endowSub) endowSub.textContent = summary.endowmentSub;
+    if (contrastGrid) {
+      contrastGrid.classList.toggle('hidden', !summary.showPricingContrast);
+    }
+    if (guestTitle) guestTitle.textContent = summary.guestCardTitle;
+    if (guestSub) guestSub.textContent = summary.guestCardSub;
+    if (memberTitle) memberTitle.textContent = summary.memberCardTitle;
+    if (memberSub) memberSub.textContent = summary.memberCardSub;
+    if (coverPricingBtn) {
+      coverPricingBtn.classList.toggle('hidden', tier !== null);
+    }
+
+    if (titleEl) titleEl.textContent = monograph.title;
+    if (subEl) subEl.textContent = monograph.subtitle;
+    if (metaEl) metaEl.textContent = monograph.metaLine;
+    if (svgEl) svgEl.innerHTML = renderDuangEPaeSvg(chart, chart.ascendant ? 1 : null, { secularLabels: true });
+
+    if (tocEl) {
+      const chRows = monograph.chapters
+        .map((ch) => {
+          const chMeta = summary.chapters[ch.number];
+          const badgeTxt = ch.isFreePreview
+            ? chMeta?.statusLabel ?? 'Open Free Preview →'
+            : demoUnlocked
+            ? `Unlocked Demo (${chMeta?.wordCount.toLocaleString() ?? ''}w) →`
+            : chMeta?.statusLabel ?? 'Full Edition →';
+          return `
+          <a href="/book/${ch.slug}" class="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 hover:bg-white/60 px-2 transition group">
+            <div class="flex gap-5 items-baseline">
+              <span class="font-mono text-xs font-semibold text-accent shrink-0">CH.0${ch.number}</span>
+              <div>
+                <h3 class="font-serif text-xl text-ink group-hover:underline underline-offset-4">${ch.title}</h3>
+                <p class="mt-1 text-sm text-muted">${ch.subtitle}</p>
+                ${chMeta ? `<p class="mt-1 font-mono text-[11px] text-ink/70">${chMeta.personalizedHook}</p>` : ''}
+              </div>
+            </div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
+              ${badgeTxt}
+            </span>
+          </a>`;
+        })
+        .join('');
+
+      tocEl.innerHTML =
+        chRows +
+        `
+        <a href="/book/full" class="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 hover:bg-white/60 px-2 transition group">
+          <div class="flex gap-5 items-baseline">
+            <span class="font-mono text-xs font-semibold text-accent shrink-0">APP.A</span>
+            <div>
+              <h3 class="font-serif text-xl text-ink group-hover:underline underline-offset-4">Astronomical &amp; Structural Audit</h3>
+              <p class="mt-1 text-sm text-muted">Full coordinate ledger, 12-sector routing table, and geometric proof wheel</p>
+              <p class="mt-1 font-mono text-[11px] text-ink/70">${summary.appendixHook}</p>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">In Complete Edition →</span>
+        </a>`;
+    }
+  }
+
+  ownerInput?.addEventListener('input', () => {
+    localStorage.setItem('birthread_owner_name', ownerInput.value);
+    refreshCover();
+  });
+
+  document.getElementById('copy-access-link')?.addEventListener('click', async () => {
+    const urlInput = document.getElementById('access-link-url') as HTMLInputElement | null;
+    const btn = document.getElementById('copy-access-link');
+    if (urlInput && btn) {
+      await navigator.clipboard.writeText(urlInput.value).catch(() => {});
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => (btn.textContent = 'Copy Link'), 2000);
+    }
+  });
+
+  refreshCover();
+  renderAccessBanner();
+  syncEntitlementFromUrl().then((tier) => {
+    if (tier) {
+      const latestOwner = localStorage.getItem('birthread_owner_name');
+      if (latestOwner && ownerInput && !ownerInput.value) ownerInput.value = latestOwner;
+    }
+    refreshCover();
+    renderAccessBanner();
+  });
+</script>

@@ -1,0 +1,205 @@
+---
+// Accessible Command Palette (⌘K / Ctrl+K) matching benzaiho Dual-Ring focus & crisp navigation
+---
+<div
+  id="br-cmd-backdrop"
+  class="hidden fixed inset-0 z-50 bg-ink/45 p-4 sm:pt-20 flex items-start justify-center no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="br-cmd-label"
+>
+  <div class="w-full max-w-lg border border-ink/25 bg-paper shadow-xl overflow-hidden">
+    <div class="flex items-center gap-2 border-b border-ink/15 px-3.5 py-2.5">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted shrink-0" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="20" y1="20" x2="16.2" y2="16.2" />
+      </svg>
+      <label id="br-cmd-label" for="br-cmd-input" class="sr-only">Jump to page or switch theme</label>
+      <input
+        id="br-cmd-input"
+        type="text"
+        placeholder="Jump to Explorer, Calendar, Alliance, Monograph, or Theme…"
+        class="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+        autocomplete="off"
+      />
+      <button
+        type="button"
+        id="br-cmd-close"
+        class="border border-ink/20 px-1.5 py-0.5 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
+        aria-label="Close quick jump"
+      >
+        ESC
+      </button>
+    </div>
+
+    <ul id="br-cmd-list" class="max-h-80 overflow-y-auto divide-y divide-ink/10 text-sm" role="listbox">
+      <!-- Populated dynamically -->
+    </ul>
+
+    <div class="border-t border-ink/10 bg-ink/[0.03] px-3.5 py-2 flex items-center justify-between font-mono text-[10px] text-muted">
+      <span>Use ↑ ↓ Enter or click to navigate</span>
+      <span>Ctrl+K / ⌘K</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface CmdItem {
+    id: string;
+    label: string;
+    group: string;
+    href?: string;
+    theme?: 'light' | 'dark' | 'contrast';
+    lang?: 'en' | 'th';
+  }
+
+  import { ENABLE_THAI_UI, setPreferredLang } from '../lib/i18n';
+
+  const CMD_ITEMS: CmdItem[] = [
+    { id: 'home', label: 'Home & Methodology Overview', group: 'Pages', href: '/' },
+    { id: 'explorer', label: 'Blueprint Explorer (12 Arenas)', group: 'Workspace', href: '/app' },
+    { id: 'calendar', label: 'Decision Timing Calendar Pro', group: 'Workspace', href: '/app/transits' },
+    { id: 'alliance', label: 'Two-Person Alliance & Partnership Audit', group: 'Workspace', href: '/alliance' },
+    { id: 'saved', label: 'Saved Profiles Roster', group: 'Workspace', href: '/app/saved' },
+    { id: 'account', label: 'Member Account & Cloud Sync (/account)', group: 'Workspace', href: '/account' },
+    { id: 'book', label: 'Personal Operating Monograph', group: 'Monograph', href: '/book' },
+    { id: 'book-full', label: 'Full Complete Monograph Edition (Print / PDF)', group: 'Monograph', href: '/book/full' },
+    { id: 'pricing', label: 'Pricing & $39 / $49/yr Passes', group: 'Monograph', href: '/pricing' },
+    { id: 'concept', label: 'Method Deep-Dive: Self-Sustaining Anchors', group: 'Library', href: '/concepts/kaset-domicile-strength' },
+    ...(ENABLE_THAI_UI
+      ? [
+          { id: 'lang-th', label: 'Switch Language: ภาษาไทย (TH)', group: 'Language', lang: 'th' as const },
+          { id: 'lang-en', label: 'Switch Language: English (EN)', group: 'Language', lang: 'en' as const },
+        ]
+      : []),
+    { id: 'theme-light', label: 'Switch Theme: Paper (Warm Archival)', group: 'Theme', theme: 'light' },
+    { id: 'theme-dark', label: 'Switch Theme: Dark Obsidian Reader', group: 'Theme', theme: 'dark' },
+    { id: 'theme-contrast', label: 'Switch Theme: WCAG 2.2 AAA High Contrast', group: 'Theme', theme: 'contrast' },
+  ];
+
+  const backdrop = document.getElementById('br-cmd-backdrop');
+  const input = document.getElementById('br-cmd-input') as HTMLInputElement | null;
+  const listEl = document.getElementById('br-cmd-list');
+  const closeBtn = document.getElementById('br-cmd-close');
+
+  let activeIdx = 0;
+  let filtered: CmdItem[] = CMD_ITEMS;
+
+  function openCmd() {
+    if (!backdrop || !input) return;
+    backdrop.classList.remove('hidden');
+    input.value = '';
+    activeIdx = 0;
+    filterCmd('');
+    setTimeout(() => input.focus(), 10);
+  }
+
+  function closeCmd() {
+    backdrop?.classList.add('hidden');
+  }
+
+  function executeItem(item: CmdItem) {
+    closeCmd();
+    if (item.href) {
+      window.location.href = item.href;
+      return;
+    }
+    if (item.lang) {
+      setPreferredLang(item.lang);
+      return;
+    }
+    if (item.theme) {
+      document.documentElement.setAttribute('data-theme', item.theme);
+      try {
+        localStorage.setItem('birthread_theme', item.theme);
+      } catch {}
+      window.dispatchEvent(new CustomEvent('birthread-theme-change', { detail: { theme: item.theme } }));
+    }
+  }
+
+  function renderCmdList() {
+    if (!listEl) return;
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<li class="px-4 py-6 text-center text-xs font-mono text-muted">No matching routes or commands.</li>`;
+      return;
+    }
+    listEl.innerHTML = filtered
+      .map(
+        (item, i) => `
+      <li role="option" aria-selected="${i === activeIdx ? 'true' : 'false'}">
+        <button
+          type="button"
+          data-cmd-idx="${i}"
+          class="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer ${
+            i === activeIdx ? 'bg-accent/10 text-ink font-medium' : 'text-ink/85 hover:bg-ink/[0.04]'
+          }"
+        >
+          <span>${item.label}</span>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted shrink-0">${item.group}</span>
+        </button>
+      </li>`
+      )
+      .join('');
+
+    listEl.querySelectorAll('[data-cmd-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-cmd-idx'));
+        if (filtered[idx]) executeItem(filtered[idx]);
+      });
+    });
+  }
+
+  function filterCmd(q: string) {
+    const query = q.trim().toLowerCase();
+    filtered = query
+      ? CMD_ITEMS.filter(
+          (i) => i.label.toLowerCase().includes(query) || i.group.toLowerCase().includes(query)
+        )
+      : CMD_ITEMS;
+    activeIdx = 0;
+    renderCmdList();
+  }
+
+  if (!(window as unknown as Record<string, boolean>).__brCmdInit) {
+    (window as unknown as Record<string, boolean>).__brCmdInit = true;
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (backdrop?.classList.contains('hidden')) openCmd();
+        else closeCmd();
+      } else if (e.key === 'Escape' && backdrop && !backdrop.classList.contains('hidden')) {
+        closeCmd();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement)?.closest('[data-open-cmd]');
+      if (trigger) {
+        e.preventDefault();
+        openCmd();
+      }
+    });
+  }
+
+  input?.addEventListener('input', () => filterCmd(input.value));
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIdx = Math.min(filtered.length - 1, activeIdx + 1);
+      renderCmdList();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIdx = Math.max(0, activeIdx - 1);
+      renderCmdList();
+    } else if (e.key === 'Enter' && filtered[activeIdx]) {
+      e.preventDefault();
+      executeItem(filtered[activeIdx]);
+    }
+  });
+
+  closeBtn?.addEventListener('click', closeCmd);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeCmd();
+  });
+</script>

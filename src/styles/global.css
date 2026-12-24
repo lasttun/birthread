@@ -1,0 +1,253 @@
+﻿@import "tailwindcss";
+
+/* ==========================================================================
+   BirthRead Editorial System — Option A:
+   benzaiho premier (Swiss Editorial × Kinfolk) + Deep Imperial Plum (#561346)
+   WCAG 2.2 AAA Contrast, Dual-Ring Focus, Okabe-Ito Semantics, Hyperlegible Fonts
+   ========================================================================== */
+
+:root {
+  --bz-bg-canvas: #FAF8F5;
+  --bz-bg-surface: #FFFDF9;
+  --bz-bg-subtle: #F2EFE6;
+  --bz-ink-primary: #141413;
+  --bz-ink-secondary: #4A4945;
+  --bz-ink-inverse: #FAF8F5;
+  --bz-accent: #561346;
+  --bz-accent-hover: #3D0B31;
+  --bz-accent-bg: rgba(86, 19, 70, 0.07);
+  --bz-success: #006B4E;
+  --bz-success-bg: rgba(0, 107, 78, 0.09);
+  --bz-caution: #8C4A27;
+  --bz-caution-bg: rgba(140, 74, 39, 0.1);
+  --bz-focus-ring: #561346;
+  --bz-focus-halo: #FFFDF9;
+}
+
+[data-theme="dark"] {
+  --bz-bg-canvas: #141412;
+  --bz-bg-surface: #1C1B19;
+  --bz-bg-subtle: #262421;
+  --bz-ink-primary: #F5F4EF;
+  --bz-ink-secondary: #C7C5BD;
+  --bz-ink-inverse: #141412;
+  --bz-accent: #E8B4DC;
+  --bz-accent-hover: #F3D1EB;
+  --bz-accent-bg: rgba(232, 180, 220, 0.14);
+  --bz-success: #6EE7B7;
+  --bz-success-bg: rgba(110, 231, 183, 0.14);
+  --bz-caution: #FDBA74;
+  --bz-caution-bg: rgba(253, 186, 116, 0.14);
+  --bz-focus-ring: #E8B4DC;
+  --bz-focus-halo: #141412;
+}
+
+[data-theme="contrast"] {
+  --bz-bg-canvas: #FFFFFF;
+  --bz-bg-surface: #FFFFFF;
+  --bz-bg-subtle: #F0F0F0;
+  --bz-ink-primary: #000000;
+  --bz-ink-secondary: #1A1917;
+  --bz-ink-inverse: #FFFFFF;
+  --bz-accent: #3F0A33;
+  --bz-accent-hover: #24041D;
+  --bz-accent-bg: #F3E9F1;
+  --bz-focus-ring: #000000;
+  --bz-focus-halo: #FFE600;
+}
+
+@theme {
+  --color-paper: var(--bz-bg-canvas);
+  --color-ink: var(--bz-ink-primary);
+  --color-muted: var(--bz-ink-secondary);
+  --color-accent: var(--bz-accent);
+  --font-sans: 'Atkinson Hyperlegible Next', 'Noto Sans Thai Looped', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader', 'Noto Serif Thai', Georgia, "Times New Roman", serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  background-color: var(--bz-bg-canvas);
+  color: var(--bz-ink-primary);
+  overflow-x: clip;
+}
+
+:lang(th) {
+  line-height: 1.75;
+}
+
+body {
+  background-color: var(--bz-bg-canvas);
+  color: var(--bz-ink-primary);
+}
+
+/* Keep white-tinted editorial cards harmonious in dark & contrast reader themes */
+[data-theme="dark"] [class*="bg-white"] {
+  background-color: var(--bz-bg-surface) !important;
+}
+[data-theme="dark"] [class*="border-ink"] {
+  border-color: rgba(245, 244, 239, 0.2) !important;
+}
+[data-theme="contrast"] [class*="border-ink"] {
+  border-color: #000000 !important;
+}
+
+/* Tabular numerals for coordinates, roadmap years & scores */
+.font-mono,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* benzaiho Dual-Ring Universal Focus (WCAG 2.2 AAA) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--bz-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bz-focus-halo);
+}
+
+/* Skip to main content link */
+.bz-skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 16px;
+  z-index: 1000;
+  background-color: var(--bz-accent);
+  color: var(--bz-ink-inverse);
+  padding: 10px 16px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bz-skip-link:focus {
+  inset-block-start: 16px;
+}
+
+/* Mobile safe-area parity */
+.bz-safe-bottom {
+  padding-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Strict Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle benzaiho micro-transitions on interactive wheel sectors */
+.duang-sector {
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1), stroke-width 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Windows Forced Colors Support */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Editorial Print Stylesheet */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  html, body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print,
+  .bz-skip-link {
+    display: none !important;
+  }
+  .print-break-before {
+    break-before: page;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   Semantic Polarity, Directional Meters & Paid/Free Status Indicators
+   ========================================================================== */
+.br-card-positive {
+  border: 1px solid color-mix(in srgb, var(--bz-success) 32%, transparent);
+  border-left: 3px solid var(--bz-success);
+  background-color: var(--bz-success-bg);
+}
+
+.br-card-caution {
+  border: 1px solid color-mix(in srgb, var(--bz-caution) 32%, transparent);
+  border-left: 3px solid var(--bz-caution);
+  background-color: var(--bz-caution-bg);
+}
+
+.br-card-signal {
+  border: 1px solid color-mix(in srgb, var(--bz-accent) 30%, transparent);
+  border-left: 3px solid var(--bz-accent);
+  background-color: var(--bz-accent-bg);
+}
+
+.br-meter-track {
+  height: 6px;
+  width: 100%;
+  background-color: color-mix(in srgb, var(--bz-ink-primary) 12%, transparent);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.br-meter-fill {
+  height: 100%;
+  transition: width 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+.br-meter-fill[data-tone="positive"] {
+  background-color: var(--bz-success);
+}
+.br-meter-fill[data-tone="caution"] {
+  background-color: var(--bz-caution);
+}
+.br-meter-fill[data-tone="signal"] {
+  background-color: var(--bz-accent);
+}
+
+.br-plan-pill {
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--bz-ink-primary) 22%, transparent);
+  color: var(--bz-ink-secondary);
+  background-color: transparent;
+}
+.br-plan-pill:hover {
+  border-color: var(--bz-ink-primary);
+  color: var(--bz-ink-primary);
+}
+.br-plan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0.7;
+}
+.br-plan-pill[data-tier="monograph"] {
+  border-color: color-mix(in srgb, var(--bz-accent) 45%, transparent);
+  background-color: var(--bz-accent-bg);
+  color: var(--bz-accent);
+  font-weight: 700;
+}
+.br-plan-pill[data-tier="annual_pass"] {
+  border-color: color-mix(in srgb, var(--bz-success) 50%, transparent);
+  background-color: var(--bz-success-bg);
+  color: var(--bz-success);
+  font-weight: 700;
+}
+.br-plan-pill[data-tier="monograph"] .br-plan-dot,
+.br-plan-pill[data-tier="annual_pass"] .br-plan-dot {
+  opacity: 1;
+}

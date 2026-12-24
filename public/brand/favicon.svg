@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="14" fill="#561346" />
+  <g transform="translate(0, 14)" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Flat continuous baseline -->
+    <line x1="15" y1="71" x2="105" y2="71" />
+    <!-- Left arch & vertical inner leg -->
+    <path d="M 15 71 L 15 47 C 15 32 33 32 38 45 C 43 58 50 71 60 71" />
+    <line x1="26" y1="42" x2="26" y2="71" />
+    <!-- Right arch & vertical inner leg -->
+    <path d="M 105 71 L 105 47 C 105 32 87 32 82 45 C 77 58 70 71 60 71" />
+    <line x1="94" y1="42" x2="94" y2="71" />
+    <!-- Central dome & twin nested rings -->
+    <path d="M 33.5 40 A 26.5 26.5 0 1 1 86.5 40" />
+    <circle cx="60" cy="40" r="17.5" />
+    <circle cx="60" cy="40" r="7.5" />
+  </g>
+</svg>

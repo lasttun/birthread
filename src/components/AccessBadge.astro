@@ -1,0 +1,56 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+<a
+  href="/pricing"
+  data-access-badge
+  data-tier="free"
+  class:list={[
+    'br-plan-pill inline-flex items-center gap-1.5 font-mono uppercase tracking-wider transition whitespace-nowrap',
+    compact ? 'px-2 py-0.5 text-[9.5px]' : 'px-2.5 py-1 text-[10px]',
+  ]}
+  title="Membership status"
+>
+  <span class="br-plan-dot" aria-hidden="true"></span>
+  <span data-access-badge-label>Free</span>
+</a>
+
+<script>
+  import { getUnlockedTier, syncEntitlementFromUrl } from '../lib/entitlement';
+
+  function refreshAllAccessBadges() {
+    const tier = getUnlockedTier();
+    document.querySelectorAll<HTMLAnchorElement>('[data-access-badge]').forEach((el) => {
+      const label = el.querySelector<HTMLElement>('[data-access-badge-label]');
+      if (tier === 'annual_pass') {
+        el.dataset.tier = 'annual_pass';
+        el.href = '/account';
+        el.title = 'Annual Timing & Alliance Pass Active';
+        if (label) label.textContent = 'Annual Pass ✓';
+      } else if (tier === 'monograph') {
+        el.dataset.tier = 'monograph';
+        el.href = '/book/full';
+        el.title = 'Personal Monograph Owned';
+        if (label) label.textContent = 'Monograph ✓';
+      } else {
+        el.dataset.tier = 'free';
+        el.href = '/pricing';
+        el.title = 'Free Preview — View Plans';
+        if (label) label.textContent = 'Free Plan';
+      }
+    });
+  }
+
+  refreshAllAccessBadges();
+  syncEntitlementFromUrl().then((updated) => {
+    if (updated) {
+      refreshAllAccessBadges();
+      window.dispatchEvent(new CustomEvent('birthread-entitlement-change', { detail: { tier: updated } }));
+    }
+  });
+  window.addEventListener('storage', refreshAllAccessBadges);
+  window.addEventListener('birthread-entitlement-change', refreshAllAccessBadges);
+</script>

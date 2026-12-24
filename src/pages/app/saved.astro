@@ -1,0 +1,423 @@
+﻿---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Saved Profiles Roster — BirthRead"
+  description="Manage saved personal, partner, and founder profiles and jump directly into Explorer, Timing Calendar, or Alliance Audit."
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+    <header class="border-b border-ink/15 pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-2 max-w-2xl">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="saved.kicker">Workspace · Saved Roster</div>
+        <h1 class="font-serif text-3xl sm:text-4xl text-ink" data-i18n="saved.title">Saved Profiles Roster</h1>
+        <p class="text-sm text-muted leading-relaxed" data-i18n="saved.sub">
+          Profiles are stored locally in your browser. Save your own baseline alongside partners, co-founders, or key stakeholders to switch across the Explorer, Decision Calendar, and Two-Person Alliance Audit in one click.
+        </p>
+      </div>
+      <button
+        type="button"
+        id="btn-save-current"
+        class="shrink-0 rounded-sm bg-accent px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-white hover:opacity-90 transition cursor-pointer"
+        data-i18n="saved.saveCurrent"
+      >
+        + Save Current Active Profile
+      </button>
+    </header>
+
+    <!-- Cloud Sync Status Bar -->
+    <div id="saved-cloud-bar" class="border border-ink/15 bg-paper px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+      <span id="saved-cloud-text" class="text-muted">Local storage active — sign in to sync saved profiles &amp; partner rosters across devices.</span>
+      <div class="flex items-center gap-2 shrink-0 font-mono">
+        <button type="button" id="btn-saved-cloud-sync" class="hidden border border-ink px-3 py-1 text-[11px] uppercase tracking-wider text-ink hover:bg-ink hover:text-paper transition cursor-pointer">
+          Sync Cloud ↑
+        </button>
+        <a id="saved-cloud-link" href="/account" class="text-accent font-semibold underline underline-offset-4 hover:text-ink transition">
+          Member Account →
+        </a>
+      </div>
+    </div>
+
+    <!-- Add Custom Profile Form -->
+    <div class="border border-ink/15 bg-paper p-5 sm:p-6 space-y-4">
+      <div class="font-mono text-[11px] uppercase tracking-widest text-muted" data-i18n="saved.addHeader">Add New Profile Manually</div>
+      <form id="roster-add-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-3 space-y-1">
+          <label for="rp-name" class="block font-mono text-[10px] uppercase text-muted">Label / Name</label>
+          <input id="rp-name" type="text" required placeholder="e.g. Co-Founder Alex" class="w-full border border-ink/25 bg-paper px-3 py-2 text-sm text-ink" />
+        </div>
+        <div class="sm:col-span-3 space-y-1">
+          <label for="rp-date" class="block font-mono text-[10px] uppercase text-muted">Birth Date</label>
+          <input id="rp-date" type="date" required value="1992-06-15" class="w-full border border-ink/25 bg-paper px-3 py-2 text-sm text-ink" />
+        </div>
+        <div class="sm:col-span-2 space-y-1">
+          <label for="rp-time" class="block font-mono text-[10px] uppercase text-muted">Time (24h)</label>
+          <input id="rp-time" type="time" value="09:30" class="w-full border border-ink/25 bg-paper px-3 py-2 text-sm text-ink" />
+        </div>
+        <div class="sm:col-span-2 space-y-1">
+          <label for="rp-city" class="block font-mono text-[10px] uppercase text-muted">Birth City</label>
+          <input id="rp-city" type="text" list="rp-city-list" value="Bangkok, Thailand" class="w-full border border-ink/25 bg-paper px-3 py-2 text-sm text-ink" />
+          <datalist id="rp-city-list"></datalist>
+        </div>
+        <div class="sm:col-span-2 flex items-center gap-2">
+          <button type="submit" class="w-full rounded-sm border border-ink px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink hover:bg-ink hover:text-paper transition cursor-pointer">
+            Add Profile
+          </button>
+        </div>
+      </form>
+      <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+        <input id="rp-unknown" type="checkbox" class="accent-accent" />
+        <span>Birth time unknown (uses Solar-Day &amp; Behavioral Anchors only)</span>
+      </label>
+      <p id="rp-feedback" class="text-xs font-mono text-accent hidden"></p>
+    </div>
+
+    <!-- Roster List -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-xl text-ink">Stored Profiles (<span id="roster-count">0</span>)</h2>
+        <button type="button" id="btn-seed-specimen" class="font-mono text-xs text-muted underline underline-offset-4 hover:text-ink cursor-pointer">
+          Reset / Load Specimen Pair
+        </button>
+      </div>
+      <div id="roster-list" class="divide-y divide-ink/15 border border-ink/15 bg-paper"></div>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import { localTimeToUtcIso } from '../../lib/timezone';
+  import { resolveCityFromInput, type CityRecord } from '../../lib/city-resolver';
+  import { encodeBlueprintSyncToken } from '../../lib/profile-sync';
+  import {
+    pullCloudWorkspaceToLocal,
+    pushLocalWorkspaceToCloud,
+    subscribeAuthState,
+  } from '../../lib/firebase-client';
+
+  interface SavedProfileItem {
+    id: string;
+    name: string;
+    date: string;
+    time: string;
+    birthTimeKnown: boolean;
+    city: string;
+    latitude: number;
+    longitude: number;
+    ianaTimezone: string;
+    utcIso: string;
+    updatedAt: string;
+  }
+
+  const STORAGE_KEY = 'birthread_saved_profiles';
+  const SPECIMEN_DEFAULTS: SavedProfileItem[] = [
+    {
+      id: 'specimen-primary',
+      name: 'Specimen Primary (Chiang Mai)',
+      date: '1991-02-20',
+      time: '19:58',
+      birthTimeKnown: true,
+      city: 'Chiang Mai, Thailand',
+      latitude: 18.7883,
+      longitude: 98.9853,
+      ianaTimezone: 'Asia/Bangkok',
+      utcIso: '1991-02-20T12:58:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    },
+    {
+      id: 'specimen-partner',
+      name: 'Co-Founder Benchmark (Bangkok)',
+      date: '1989-11-12',
+      time: '08:15',
+      birthTimeKnown: true,
+      city: 'Bangkok, Thailand',
+      latitude: 13.7563,
+      longitude: 100.5018,
+      ianaTimezone: 'Asia/Bangkok',
+      utcIso: '1989-11-12T01:15:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    },
+  ];
+
+  let cities: CityRecord[] = [];
+  const form = document.getElementById('roster-add-form') as HTMLFormElement;
+  const nameEl = document.getElementById('rp-name') as HTMLInputElement;
+  const dateEl = document.getElementById('rp-date') as HTMLInputElement;
+  const timeEl = document.getElementById('rp-time') as HTMLInputElement;
+  const cityEl = document.getElementById('rp-city') as HTMLInputElement;
+  const unknownEl = document.getElementById('rp-unknown') as HTMLInputElement;
+  const datalistEl = document.getElementById('rp-city-list') as HTMLDataListElement;
+  const listEl = document.getElementById('roster-list')!;
+  const countEl = document.getElementById('roster-count')!;
+  const feedbackEl = document.getElementById('rp-feedback')!;
+
+  unknownEl.addEventListener('change', () => {
+    timeEl.disabled = unknownEl.checked;
+  });
+
+  function readRoster(): SavedProfileItem[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SPECIMEN_DEFAULTS));
+        return SPECIMEN_DEFAULTS;
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : SPECIMEN_DEFAULTS;
+    } catch {
+      return SPECIMEN_DEFAULTS;
+    }
+  }
+
+  function writeRoster(items: SavedProfileItem[]) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    renderRoster();
+  }
+
+  function showFeedback(msg: string) {
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.remove('hidden');
+    setTimeout(() => feedbackEl.classList.add('hidden'), 3200);
+  }
+
+  function setActiveGuestProfile(item: SavedProfileItem) {
+    localStorage.setItem('birthread_owner_name', item.name);
+    localStorage.setItem(
+      'birthread_guest_input',
+      JSON.stringify({
+        date: item.date,
+        time: item.time,
+        birthTimeKnown: item.birthTimeKnown,
+        city: item.city,
+        latitude: item.latitude,
+        longitude: item.longitude,
+        ianaTimezone: item.ianaTimezone,
+        utcIso: item.utcIso,
+      })
+    );
+  }
+
+  function renderRoster() {
+    const items = readRoster();
+    countEl.textContent = String(items.length);
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="p-6 text-sm text-muted">No profiles saved yet. Add one above or save your active Explorer profile.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items
+      .map(
+        (item) => `
+      <div class="p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <div class="font-serif text-lg text-ink">${item.name}</div>
+          <div class="font-mono text-xs text-muted">
+            ${item.date} · ${item.birthTimeKnown ? item.time : 'Time Unknown'} · ${item.city}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <button type="button" data-load-explorer="${item.id}" class="border border-ink/25 px-3 py-1.5 text-ink hover:bg-ink hover:text-paper transition cursor-pointer">
+            Open Explorer
+          </button>
+          <button type="button" data-load-calendar="${item.id}" class="border border-ink/25 px-3 py-1.5 text-ink hover:bg-ink hover:text-paper transition cursor-pointer">
+            Open Calendar
+          </button>
+          <button type="button" data-load-alliance="${item.id}" class="border border-accent/40 px-3 py-1.5 text-accent hover:bg-accent hover:text-white transition cursor-pointer">
+            Set Alliance Person B
+          </button>
+          <button type="button" data-copy-sync="${item.id}" class="border border-ink/25 px-3 py-1.5 text-ink hover:border-ink transition cursor-pointer">
+            Copy Sync Link
+          </button>
+          <button type="button" data-delete-id="${item.id}" class="px-2.5 py-1.5 text-muted hover:text-[#8C4A27] cursor-pointer" aria-label="Delete ${item.name}">
+            Remove
+          </button>
+        </div>
+      </div>`
+      )
+      .join('');
+
+    listEl.querySelectorAll('[data-load-explorer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-load-explorer');
+        const found = readRoster().find((x) => x.id === id);
+        if (!found) return;
+        setActiveGuestProfile(found);
+        window.location.href = '/app';
+      });
+    });
+
+    listEl.querySelectorAll('[data-load-calendar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-load-calendar');
+        const found = readRoster().find((x) => x.id === id);
+        if (!found) return;
+        setActiveGuestProfile(found);
+        window.location.href = '/app/transits';
+      });
+    });
+
+    listEl.querySelectorAll('[data-load-alliance]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-load-alliance');
+        const found = readRoster().find((x) => x.id === id);
+        if (!found) return;
+        localStorage.setItem(
+          'birthread_alliance_b',
+          JSON.stringify({
+            name: found.name,
+            date: found.date,
+            time: found.time,
+            birthTimeKnown: found.birthTimeKnown,
+            city: found.city,
+            latitude: found.latitude,
+            longitude: found.longitude,
+            ianaTimezone: found.ianaTimezone,
+            utcIso: found.utcIso,
+          })
+        );
+        window.location.href = '/alliance';
+      });
+    });
+
+    listEl.querySelectorAll('[data-copy-sync]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-sync');
+        const found = readRoster().find((x) => x.id === id);
+        if (!found) return;
+        const bp = encodeBlueprintSyncToken({
+          utcIso: found.utcIso,
+          ianaTimezone: found.ianaTimezone,
+          latitude: found.latitude,
+          longitude: found.longitude,
+          birthTimeKnown: found.birthTimeKnown,
+          date: found.date,
+          time: found.time,
+          city: found.city,
+          ownerName: found.name,
+        });
+        const syncUrl = `${window.location.origin}/app?bp=${bp}`;
+        try {
+          await navigator.clipboard.writeText(syncUrl);
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => (btn.textContent = 'Copy Sync Link'), 2200);
+        } catch {
+          window.prompt('Copy cross-device profile link:', syncUrl);
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-delete-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-delete-id');
+        writeRoster(readRoster().filter((x) => x.id !== id));
+      });
+    });
+  }
+
+  document.getElementById('btn-save-current')?.addEventListener('click', () => {
+    const raw = localStorage.getItem('birthread_guest_input');
+    const name = localStorage.getItem('birthread_owner_name') || 'Current Primary Profile';
+    if (!raw) {
+      showFeedback('No custom profile active in Explorer yet — added default Chiang Mai specimen.');
+      writeRoster(readRoster());
+      return;
+    }
+    try {
+      const p = JSON.parse(raw);
+      const next: SavedProfileItem = {
+        id: `prof-${Date.now()}`,
+        name,
+        date: p.date || '1991-02-20',
+        time: p.time || '19:58',
+        birthTimeKnown: p.birthTimeKnown !== false,
+        city: p.city || 'Chiang Mai, Thailand',
+        latitude: Number(p.latitude) || 18.7883,
+        longitude: Number(p.longitude) || 98.9853,
+        ianaTimezone: p.ianaTimezone || 'Asia/Bangkok',
+        utcIso: p.utcIso || '1991-02-20T12:58:00Z',
+        updatedAt: new Date().toISOString(),
+      };
+      const existing = readRoster();
+      writeRoster([next, ...existing]);
+      showFeedback(`Saved "${name}" to roster.`);
+    } catch {
+      showFeedback('Could not read active Explorer profile.');
+    }
+  });
+
+  document.getElementById('btn-seed-specimen')?.addEventListener('click', () => {
+    writeRoster(SPECIMEN_DEFAULTS);
+    showFeedback('Restored default specimen roster.');
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = nameEl.value.trim() || 'Unnamed Profile';
+    const date = dateEl.value;
+    const isUnknown = unknownEl.checked;
+    const time = isUnknown ? '12:00' : timeEl.value || '12:00';
+    const resolved = resolveCityFromInput(cityEl.value, cities);
+    const matched = resolved.city;
+
+    const utcIso = localTimeToUtcIso(date, time, matched.tz);
+    const item: SavedProfileItem = {
+      id: `prof-${Date.now()}`,
+      name,
+      date,
+      time,
+      birthTimeKnown: !isUnknown,
+      city: `${matched.name}, ${matched.country}`,
+      latitude: matched.lat,
+      longitude: matched.lng,
+      ianaTimezone: matched.tz,
+      utcIso,
+      updatedAt: new Date().toISOString(),
+    };
+    writeRoster([item, ...readRoster()]);
+    nameEl.value = '';
+    showFeedback(
+      resolved.warning
+        ? `Added "${item.name}" using ${item.city}. (${resolved.warning})`
+        : `Added "${item.name}" (${item.city}) to roster.`
+    );
+  });
+
+  fetch('/data/cities.json')
+    .then((r) => r.json())
+    .then((data: CityRecord[]) => {
+      cities = data;
+      datalistEl.innerHTML = cities
+        .map((c) => `<option value="${c.name}, ${c.country}"></option>`)
+        .join('');
+    })
+    .catch(() => {});
+
+  renderRoster();
+
+  const cloudTextEl = document.getElementById('saved-cloud-text');
+  const cloudSyncBtn = document.getElementById('btn-saved-cloud-sync');
+  const cloudLinkEl = document.getElementById('saved-cloud-link');
+
+  subscribeAuthState((user) => {
+    if (user && cloudTextEl && cloudSyncBtn && cloudLinkEl) {
+      cloudTextEl.textContent = `Signed in as ${user.email || user.uid} — Firestore Cloud Sync ready.`;
+      cloudSyncBtn.classList.remove('hidden');
+      cloudLinkEl.textContent = 'Manage Account →';
+      pullCloudWorkspaceToLocal()
+        .then(() => renderRoster())
+        .catch(() => {});
+    } else if (cloudTextEl && cloudSyncBtn && cloudLinkEl) {
+      cloudSyncBtn.classList.add('hidden');
+      cloudLinkEl.textContent = 'Sign In for Cloud Sync →';
+    }
+  });
+
+  cloudSyncBtn?.addEventListener('click', async () => {
+    try {
+      const res = await pushLocalWorkspaceToCloud();
+      showFeedback(`Synced ${res.pushedProfiles} profile(s) to Firestore Cloud ✓`);
+    } catch (err) {
+      showFeedback(err instanceof Error ? err.message : 'Cloud sync failed.');
+    }
+  });
+</script>

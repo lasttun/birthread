@@ -1,0 +1,73 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+<div
+  class:list={[
+    'inline-flex border border-ink/20 bg-paper p-0.5 font-mono',
+    compact ? 'text-[10px]' : 'text-[10px]',
+  ]}
+  role="group"
+  aria-label="Reading theme"
+>
+  <button
+    type="button"
+    data-set-theme="light"
+    class="px-2 py-1 text-ink hover:bg-ink/5 cursor-pointer transition-colors duration-150"
+    title="Warm Archival Paper"
+  >
+    Paper
+  </button>
+  <button
+    type="button"
+    data-set-theme="dark"
+    class="px-2 py-1 text-muted hover:text-ink cursor-pointer transition-colors duration-150"
+    title="Dark Obsidian Reader"
+  >
+    Dark
+  </button>
+  <button
+    type="button"
+    data-set-theme="contrast"
+    class="px-2 py-1 text-muted hover:text-ink cursor-pointer transition-colors duration-150"
+    title="WCAG AAA High Contrast"
+  >
+    AAA+
+  </button>
+</div>
+
+<script>
+  function syncThemeButtons() {
+    const active = document.documentElement.getAttribute('data-theme') || 'light';
+    document.querySelectorAll('[data-set-theme]').forEach((el) => {
+      const match = el.getAttribute('data-set-theme') === active;
+      el.setAttribute('aria-pressed', match ? 'true' : 'false');
+      el.className = match
+        ? 'px-2 py-1 bg-ink text-paper font-semibold cursor-pointer transition-colors duration-150'
+        : 'px-2 py-1 text-muted hover:text-ink cursor-pointer transition-colors duration-150';
+    });
+  }
+
+  function applyTheme(theme: string) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('birthread_theme', theme);
+    } catch {}
+    syncThemeButtons();
+    window.dispatchEvent(new CustomEvent('birthread-theme-change', { detail: { theme } }));
+  }
+
+  if (!(window as unknown as Record<string, boolean>).__birthreadThemeInit) {
+    (window as unknown as Record<string, boolean>).__birthreadThemeInit = true;
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement)?.closest('[data-set-theme]');
+      if (!target) return;
+      const theme = target.getAttribute('data-set-theme') || 'light';
+      applyTheme(theme);
+    });
+    window.addEventListener('birthread-theme-change', syncThemeButtons);
+  }
+  syncThemeButtons();
+</script>

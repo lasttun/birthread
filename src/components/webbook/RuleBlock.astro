@@ -1,0 +1,52 @@
+﻿---
+import type { MonographSection } from '../../engine/book/monograph';
+
+interface Props {
+  section: MonographSection;
+}
+
+const { section } = Astro.props;
+---
+<section id={section.id} class="print-avoid-break border-t border-ink/15 pt-8 space-y-5">
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+    <!-- Main Monograph Column (~65ch measure for optimal reading comprehension) -->
+    <div class="lg:col-span-8 space-y-4 max-w-[65ch]">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-widest text-accent">{section.kicker}</div>
+        <h2 class="mt-1 font-serif text-2xl text-ink leading-snug">{section.heading}</h2>
+      </div>
+
+      <div class="space-y-4 font-serif text-[17px] leading-[1.65] text-ink/90">
+        {section.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+
+      {section.ifThenRule && (
+        <div class="mt-4 border-l-2 border-ink bg-white/60 px-4 py-3.5 space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-accent">
+            Implementation Intention (If–Then Rule)
+          </div>
+          <p class="text-sm leading-relaxed text-ink">
+            <strong>If</strong> {section.ifThenRule.trigger}, <strong>then</strong> {section.ifThenRule.action}.
+          </p>
+          <p class="font-mono text-[11px] text-muted">{section.ifThenRule.rationale}</p>
+        </div>
+      )}
+    </div>
+
+    <!-- Desktop Tufte Margin Sidenotes (Spatial Contiguity with paragraphs) -->
+    {section.sidenotes.length > 0 && (
+      <aside class="lg:col-span-4 space-y-4 lg:pt-8">
+        {section.sidenotes.map((note) => (
+          <div class="border-l border-ink/20 pl-3.5 text-xs space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-accent">
+              [{note.marker}] {note.label}
+            </div>
+            <p class="leading-relaxed text-muted">{note.detail}</p>
+          </div>
+        ))}
+      </aside>
+    )}
+  </div>
+</section>

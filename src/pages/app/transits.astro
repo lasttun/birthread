@@ -1,0 +1,258 @@
+﻿---
+import AppLayout from '../../layouts/AppLayout.astro';
+const allowDemo = Boolean(import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_DEMO_UNLOCK === 'true');
+---
+<AppLayout
+  title="Decision Timing Calendar & Live Transits — BirthRead"
+  description="Interactive 12-month season strip, Mon-Sun decision calendar grid, single-date checker, and high-signal .ics calendar sync built on Acharn Chian timing rules."
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <header class="border-b border-ink/15 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="max-w-2xl space-y-2">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="cal.kicker">
+          Timing Calendar Pro · Macro Transits &amp; Cycle Windows
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl text-ink leading-tight" data-i18n="cal.title">
+          Personal Decision Timing Calendar
+        </h1>
+        <p class="text-sm text-muted leading-relaxed" data-i18n="cal.sub">
+          Scan all 12 months of the year, inspect any exact date for launches, collaborations, or major commitments, and export only high-signal windows directly to Google or Apple Calendar.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0 text-xs font-mono">
+        <a href="/app" class="rounded-sm border border-ink/25 px-3.5 py-2 text-ink hover:border-ink transition" data-i18n="cal.backExplorer">
+          ← Blueprint Explorer
+        </a>
+        <a href="/alliance" class="rounded-sm bg-ink px-3.5 py-2 text-paper hover:bg-ink/90 transition" data-i18n="cal.toAlliance">
+          2-Person Alliance →
+        </a>
+      </div>
+    </header>
+
+    <!-- Active Profile Banner -->
+    <div class="border border-ink/15 bg-white/65 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="font-mono text-ink/80">
+        <span class="uppercase text-accent font-semibold mr-2" data-i18n="cal.activeBp">Active Blueprint:</span>
+        <span id="cal-page-profile">Loading profile...</span>
+      </div>
+      <div id="cal-page-cycle-badge" class="font-mono text-[11px] text-muted">—</div>
+    </div>
+
+    <!-- Live Macro Transits Strip (Acharn Chian 4 Major Transits + Natal Ownership) -->
+    <div class="space-y-3">
+      <div class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="cal.macroHeader">Active Long-Cycle Influences Today</div>
+      <div id="cal-macro-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </div>
+
+    <!-- Upcoming 30-Day Structural Shifts (Pure Acharn Chian Ingress + Natal Ownership) -->
+    <div id="cal-shifts-section" class="border border-ink/15 bg-white/75 p-5 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/10 pb-2.5">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-accent">Next 30-Day Structural Shifts</div>
+        <span class="font-mono text-[10px] text-muted">Each shift links to the exact arenas it governs in your chart</span>
+      </div>
+      <div id="cal-upcoming-shifts" class="divide-y divide-ink/10 text-xs"></div>
+    </div>
+
+    <!-- Shared Interactive Calendar Grid + Season Strip + Single Date Inspector -->
+    <div id="transits-calendar-mount" data-allow-demo={allowDemo ? 'true' : 'false'}></div>
+  </section>
+</AppLayout>
+
+<script>
+  import { isAnnualPassEntitled, syncEntitlementFromUrl } from '../../lib/entitlement';
+  import { PLANETS_META, SIGNS_META } from '../../lib/glyphs';
+  import { mountTimingCalendar } from '../../lib/mount-timing-calendar';
+  import { loadSavedPrimaryProfile } from '../../lib/saved-profile';
+  import { computeUpcomingTransitShifts } from '../../engine/siamese/transits';
+  import { HOUSE_PSYCH_META, HOUSE_PSYCH_META_TH } from '../../engine/rules/story-translator';
+  import {
+    getPreferredLang,
+    HOUSES_SIAMESE_TH,
+    MOTION_TH,
+    PLANETS_SIAMESE_TH,
+    SIGNS_SIAMESE_TH,
+  } from '../../lib/i18n';
+
+  const profile = loadSavedPrimaryProfile();
+  const profileEl = document.getElementById('cal-page-profile');
+  const cycleBadgeEl = document.getElementById('cal-page-cycle-badge');
+  const ephemTag = profile.chart.meta.ephemeris === 'suriyayat' ? 'Suriyayat' : 'True-Sky Lahiri';
+  if (profileEl) profileEl.textContent = `${profile.ownerName} (${profile.labelSummary} · ${ephemTag})`;
+
+  function renderCalPageHeader() {
+    const lang = getPreferredLang();
+    const isTh = lang === 'th';
+
+    if (cycleBadgeEl) {
+      if (profile.chart.waiJorn) {
+        const m = isTh
+          ? HOUSE_PSYCH_META_TH[profile.chart.waiJorn.activeHouse]
+          : HOUSE_PSYCH_META[profile.chart.waiJorn.activeHouse];
+        cycleBadgeEl.textContent = isTh
+          ? `รอบปีที่ ${profile.chart.waiJorn.countingAge} · ระยะที่ ${String(profile.chart.waiJorn.activeHouse).padStart(2, '0')} (${m.shortName})`
+          : `Cycle Year ${profile.chart.waiJorn.countingAge} · Phase ${String(profile.chart.waiJorn.activeHouse).padStart(2, '0')} (${m.shortName})`;
+      } else {
+        cycleBadgeEl.textContent = isTh
+          ? 'ไม่ทราบเวลาเกิด (แสดงผลคลื่นใหญ่)'
+          : 'Birth Time Unknown (Macro Sky Mode)';
+      }
+    }
+
+    const macroMount = document.getElementById('cal-macro-strip');
+    if (macroMount && profile.chart.transits) {
+      const tPlanets = Object.values(profile.chart.transits.planets);
+      macroMount.innerHTML = tPlanets
+        .map((tp) => {
+          const pMeta = PLANETS_META[tp.id];
+          const sMeta = SIGNS_META[tp.signIndex];
+          const targetArena = tp.natalHouse
+            ? isTh
+              ? HOUSE_PSYCH_META_TH[tp.natalHouse].title
+              : HOUSE_PSYCH_META[tp.natalHouse].title
+            : isTh
+            ? 'ภาพรวมระดับกว้าง'
+            : 'Global Sector';
+          const roleLabel = isTh
+            ? tp.id === 'Jupiter'
+              ? 'ลมส่งการขยายตัว'
+              : tp.id === 'Saturn'
+              ? 'โครงสร้างและวินัย'
+              : tp.id === 'Rahu'
+              ? 'การทดลองและขยายขอบเขต'
+              : 'จุดเปลี่ยนฉับพลัน'
+            : tp.id === 'Jupiter'
+            ? 'Expansion Tailwind'
+            : tp.id === 'Saturn'
+            ? 'Long-Term Standards'
+            : tp.id === 'Rahu'
+            ? 'Experimentation & Reach'
+            : 'Sudden Restructuring';
+          const motionLabel = isTh
+            ? MOTION_TH[tp.motionState]
+            : tp.motionState === 'Retrograde'
+            ? 'Review'
+            : tp.motionState === 'Stationary'
+            ? 'Paused'
+            : 'Forward';
+          const traceSummary = isTh
+            ? `แกะรอย (${pMeta.thaiNumeral})`
+            : `Trace transit (${pMeta.thaiNumeral})`;
+          const traceBody = isTh
+            ? `${PLANETS_SIAMESE_TH[tp.id]} (${MOTION_TH[tp.motionState]}) ราศี${SIGNS_SIAMESE_TH[tp.signIndex]}${tp.natalHouse ? ` → เรือน${HOUSES_SIAMESE_TH[tp.natalHouse]}` : ''}${tp.ownsNatalHouses.length ? ` (เจ้าเรือนเดิม: ${tp.ownsNatalHouses.map((h) => HOUSES_SIAMESE_TH[h]).join(', ')})` : ''}`
+            : `${pMeta.en} (${tp.motionState}) in ${sMeta.en}${tp.natalHouse ? ` → H${tp.natalHouse}` : ''}${tp.ownsNatalHouses.length ? ` (natal lord of ${tp.ownsNatalHouses.map((h) => `H${h}`).join(', ')})` : ''}`;
+
+          const cardToneCls =
+            tp.id === 'Jupiter'
+              ? 'br-card-positive'
+              : tp.id === 'Saturn'
+              ? 'br-card-signal'
+              : 'br-card-caution';
+          const roleColorCls =
+            tp.id === 'Jupiter'
+              ? 'text-[var(--bz-success)]'
+              : tp.id === 'Saturn'
+              ? 'text-accent'
+              : 'text-[var(--bz-caution)]';
+          const polaritySymbol =
+            tp.id === 'Jupiter' ? '+' : tp.id === 'Saturn' ? '●' : '−';
+          return `
+            <div class="${cardToneCls} p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10.5px] font-bold uppercase tracking-wider ${roleColorCls}">${polaritySymbol} ${roleLabel}</span>
+                <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 border border-ink/15 bg-paper/70 text-ink/80">${motionLabel}</span>
+              </div>
+              <div class="font-serif text-lg leading-snug text-ink">${targetArena}</div>
+              <details class="text-xs border-t border-ink/10 pt-2">
+                <summary class="font-mono text-[10px] text-muted cursor-pointer hover:text-ink">${traceSummary}</summary>
+                <p class="mt-1 font-mono text-[10px] text-muted leading-relaxed">${traceBody}</p>
+              </details>
+            </div>`;
+        })
+        .join('');
+    }
+
+    const shiftsMount = document.getElementById('cal-upcoming-shifts');
+    if (shiftsMount) {
+      const shifts = computeUpcomingTransitShifts(
+        profile.chart.ascendant?.signIndex ?? null,
+        profile.chart.houseLords,
+        profile.chart.waiJorn?.activeHouse ?? null,
+        new Date(),
+        30,
+        profile.chart.meta.ephemeris
+      );
+      if (shifts.length === 0) {
+        shiftsMount.innerHTML = `<p class="py-2 text-muted">${isTh ? 'ไม่มีการย้ายราศีหลักในช่วง 30 วันข้างหน้า' : 'No tracked planetary shifts inside the next 30 days—steady runway across your active arenas.'}</p>`;
+      } else {
+        shiftsMount.innerHTML = shifts
+          .map((sh) => {
+            const pMeta = PLANETS_META[sh.planetId];
+            const ownedLabels =
+              sh.ownsNatalHouses.length > 0
+                ? sh.ownsNatalHouses
+                    .map((h) => (isTh ? HOUSE_PSYCH_META_TH[h].shortName : HOUSE_PSYCH_META[h].shortName.toLowerCase()))
+                    .join(' & ')
+                : isTh
+                ? 'กระแสภายนอก'
+                : 'external pacing';
+            const destLabel = sh.toHouse
+              ? isTh
+                ? HOUSE_PSYCH_META_TH[sh.toHouse].title
+                : HOUSE_PSYCH_META[sh.toHouse].title
+              : isTh
+              ? `ราศี${SIGNS_SIAMESE_TH[sh.toSignIndex]}`
+              : 'global conditions';
+            const secularLine = sh.toHouse
+              ? isTh
+                ? `โจทย์ที่เชื่อมกับ${ownedLabels}กำลังย้ายเข้าสู่ "${destLabel}"`
+                : `Priorities tied to ${ownedLabels} move into ${destLabel}.`
+              : isTh
+              ? `จังหวะ${ownedLabels}กำลังเปลี่ยนเฟสใหม่`
+              : `External tempo tied to ${ownedLabels} shifts phase.`;
+            const traceTxt = isTh
+              ? `${PLANETS_SIAMESE_TH[sh.planetId]} (${pMeta.thaiNumeral}${sh.ownsNatalHouses.length ? ` · เจ้าเรือน ${sh.ownsNatalHouses.map((h) => HOUSES_SIAMESE_TH[h]).join('/')}` : ''}) ย้าย ${SIGNS_SIAMESE_TH[sh.fromSignIndex]} → ${SIGNS_SIAMESE_TH[sh.toSignIndex]}${sh.toHouse ? ` (เรือน ${HOUSES_SIAMESE_TH[sh.toHouse]})` : ''}`
+              : `${pMeta.en} (${pMeta.thaiNumeral}${sh.ownsNatalHouses.length ? ` · L${sh.ownsNatalHouses.join('/L')}` : ''}) ${SIGNS_META[sh.fromSignIndex].short} → ${SIGNS_META[sh.toSignIndex].short}${sh.toHouse ? ` (H${sh.fromHouse} → H${sh.toHouse})` : ''}`;
+
+            return `
+              <div class="py-3 px-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-l-3 ${sh.hitsWaiJorn ? 'border-l-[var(--bz-success)] bg-[var(--bz-success-bg)]/50' : sh.isMajor ? 'border-l-accent bg-[var(--bz-accent-bg)]/50' : 'border-l-ink/20'}">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-ink tabular-nums">${sh.dateIso}</span>
+                    <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 border border-ink/20 bg-paper text-ink tabular-nums">in ${sh.daysFromNow}d</span>
+                    ${sh.isMajor ? `<span class="border border-accent/45 bg-[var(--bz-accent-bg)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-accent">● Major Shift</span>` : ''}
+                    ${sh.hitsWaiJorn ? `<span class="border border-[var(--bz-success)]/45 bg-[var(--bz-success-bg)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-[var(--bz-success)]">+ Active Cycle Focus</span>` : ''}
+                  </div>
+                  <p class="text-xs text-ink/90">${secularLine}</p>
+                </div>
+                <details class="shrink-0 sm:text-right">
+                  <summary class="font-mono text-[10px] text-muted cursor-pointer hover:text-ink">${isTh ? `ดูที่มา (${pMeta.thaiNumeral})` : `Trace shift (${pMeta.thaiNumeral})`}</summary>
+                  <p class="mt-0.5 font-mono text-[10px] text-muted">${traceTxt}</p>
+                </details>
+              </div>`;
+          })
+          .join('');
+      }
+    }
+  }
+
+  renderCalPageHeader();
+  window.addEventListener('birthread-lang-change', renderCalPageHeader);
+
+  const mountEl = document.getElementById('transits-calendar-mount')!;
+  const allowDemo = mountEl.getAttribute('data-allow-demo') === 'true';
+
+  const cal = mountTimingCalendar(mountEl, {
+    chart: profile.chart,
+    ownerName: profile.ownerName,
+    isUnlocked: () => isAnnualPassEntitled(),
+    allowDemo,
+    onUnlockDemo: () => {
+      localStorage.setItem('birthread_demo_unlocked', 'true');
+      localStorage.setItem('birthread_unlocked_tier', 'annual_pass');
+    },
+  });
+
+  syncEntitlementFromUrl().then((tier) => {
+    if (tier) cal.refresh();
+  });
+</script>

@@ -1,0 +1,300 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import RuleBlock from '../components/webbook/RuleBlock.astro';
+import { computeBirthReadChart } from '../engine/index';
+import { buildMonograph } from '../engine/book/monograph';
+import { HOUSE_PSYCH_META, translateChartToStory } from '../engine/rules/story-translator';
+import { renderDuangEPaeSvg } from '../lib/render-duang-epae';
+import type { HouseNumber } from '../types/chart';
+
+// Deterministic build-time specimen blueprint (0ms client JS for Hero render)
+const heroChart = computeBirthReadChart({
+  utcIso: '1991-02-20T12:58:00Z',
+  ianaTimezone: 'Asia/Bangkok',
+  latitude: 18.7883,
+  longitude: 98.9853,
+  birthTimeKnown: true,
+  ageYears: 35,
+  transitDateIso: '2026-12-16T17:00:00Z',
+});
+const heroSvg = renderDuangEPaeSvg(heroChart, 10, { secularLabels: true });
+const heroStory = translateChartToStory(heroChart);
+const heroMonograph = buildMonograph(heroChart, { ownerName: 'Specimen Dossier' });
+const specimenSection = heroMonograph.chapters[1]?.sections[0];
+const heroCareerDest = heroChart.houseLords![10].placedInHouse;
+const heroIdDest = heroChart.houseLords![1].placedInHouse;
+const heroPreviewCards = heroStory.houses.map((h) => ({
+  house: h.house,
+  title: h.title,
+  shortName: h.shortName,
+  flowHeadline: h.flowHeadline,
+  routeTo: heroChart.houseLords
+    ? HOUSE_PSYCH_META[heroChart.houseLords[h.house as HouseNumber].placedInHouse].shortName
+    : '',
+  routeHouse: heroChart.houseLords ? heroChart.houseLords[h.house as HouseNumber].placedInHouse : h.house,
+  snippet: h.nuanceNote.split(/\n\n+/)[0] || h.storyParagraph,
+}));
+const heroCareerCard = heroPreviewCards.find((c) => c.house === 10)!;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'BirthRead — Behavioral & Timing Architecture',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Web',
+    url: 'https://www.birthread.com',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How does BirthRead avoid vague, generic personality statements?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Every insight is computed from a deterministic 12-arena structural graph and exposes its exact causal chain—showing both the upside and the behavioral trade-off—alongside an interactive geometric proof layer.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the mathematical engine behind the blueprint?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Beneath the behavioral interface, BirthRead uses Traditional Thai Suriyayat Mean-Motion coordinates (with optional True-Sky Lahiri verification) and a 12-sector Siamese Whole-Sign causal routing model with multi-hop chains and 12-year cycle mapping.',
+        },
+      },
+    ],
+  },
+];
+---
+<MarketingLayout
+  title="BirthRead — Personal Operating & Timing Blueprint"
+  description="A deterministic 12-arena behavioral map and 12-year timing framework with full mechanistic traceability—no vague horoscopes, no generic AI fluff."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <!-- Editorial Hero Section -->
+  <section class="mx-auto max-w-6xl px-6 py-16 sm:py-22 border-b border-ink/15">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-6 space-y-6">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="home.kicker">
+          Behavioral &amp; Timing Architecture · Zero-Hallucination Core
+        </p>
+        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.1] tracking-tight text-ink" data-i18n-html="home.h1">
+          Every pattern has a chain.<br />Inspect how yours works.
+        </h1>
+        <p class="max-w-[62ch] text-base sm:text-lg leading-relaxed text-muted" data-i18n="home.lead">
+          Most self-reflection tools hand you flattering, vague labels with zero proof. BirthRead maps your baseline operating style across <strong>12 concrete life arenas</strong>, traces how career, money, and partnerships feed into one another, and lets you inspect the exact deterministic chain behind every claim.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a
+            href="/app"
+            class="rounded-sm bg-ink px-6 py-3.5 text-sm font-medium text-paper transition hover:bg-ink/90"
+            data-i18n="home.ctaPrimary"
+          >
+            Open Free Blueprint →
+          </a>
+          <a
+            href="/book"
+            class="rounded-sm border border-ink/25 bg-paper px-6 py-3.5 text-sm font-medium text-ink transition hover:border-ink/60"
+            data-i18n="home.ctaSecondary"
+          >
+            Read Monograph Spec
+          </a>
+        </div>
+        <div class="border-t border-ink/10 pt-4 space-y-2.5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-muted">
+            What decision are you weighing right now?
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+            <a href="/app?arena=10" class="flex items-center justify-between border border-ink/20 border-l-3 border-l-accent bg-white/75 px-3.5 py-2.5 text-ink hover:bg-[var(--bz-accent-bg)] transition">
+              <span><span class="text-accent font-bold mr-1.5">01</span>Career Move</span>
+              <span class="text-accent">→</span>
+            </a>
+            <a href="/alliance" class="flex items-center justify-between border border-ink/20 border-l-3 border-l-[var(--bz-success)] bg-white/75 px-3.5 py-2.5 text-ink hover:bg-[var(--bz-success-bg)] transition">
+              <span><span class="text-[var(--bz-success)] font-bold mr-1.5">02</span>Partner Fit</span>
+              <span class="text-[var(--bz-success)]">→</span>
+            </a>
+            <a href="/app/transits" class="flex items-center justify-between border border-ink/20 border-l-3 border-l-[var(--bz-success)] bg-white/75 px-3.5 py-2.5 text-ink hover:bg-[var(--bz-success-bg)] transition">
+              <span><span class="text-[var(--bz-success)] font-bold mr-1.5">03</span>90-Day Timing</span>
+              <span class="text-[var(--bz-success)]">→</span>
+            </a>
+            <a href="/app?arena=1" class="flex items-center justify-between border border-ink/20 border-l-3 border-l-[var(--bz-caution)] bg-white/75 px-3.5 py-2.5 text-ink hover:bg-[var(--bz-caution-bg)] transition">
+              <span><span class="text-[var(--bz-caution)] font-bold mr-1.5">04</span>Blind Spots</span>
+              <span class="text-[var(--bz-caution)]">→</span>
+            </a>
+          </div>
+        </div>
+        <div class="border-t border-ink/10 pt-3 font-mono text-[11px] text-muted flex flex-wrap gap-x-4 gap-y-1">
+          <span data-i18n="home.badge1">NO ACCOUNT REQUIRED</span>
+          <span>·</span>
+          <span data-i18n="home.badge2">TWO-LAYER DERIVATION</span>
+          <span>·</span>
+          <span data-i18n="home.badge3">SUPPORTS UNKNOWN BIRTH TIME</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div
+          id="hero-specimen-box"
+          class="border border-ink/20 border-t-3 border-t-ink bg-white/60 p-5 sm:p-6"
+          data-specimen-cards={JSON.stringify(heroPreviewCards)}
+        >
+          <div class="mb-3 flex items-center justify-between border-b border-ink/10 pb-2 text-[11px] font-mono text-muted">
+            <span>SPECIMEN BLUEPRINT · 12-SECTOR MODEL</span>
+            <span class="text-accent">CLICK ANY SECTOR</span>
+          </div>
+          <div id="hero-svg-wrap" set:html={heroSvg} />
+          <div class="mt-3 br-card-signal p-3.5 space-y-1.5">
+            <div id="hero-trace-line" class="font-mono text-[11px] font-semibold text-accent">
+              ARENA 10 (CAREER) → ARENA {String(heroCareerDest).padStart(2, '0')} ({HOUSE_PSYCH_META[heroCareerDest].shortName.toUpperCase()}) · IDENTITY → {HOUSE_PSYCH_META[heroIdDest].shortName.toUpperCase()}
+            </div>
+            <div id="hero-preview-title" class="font-serif text-base font-medium text-ink">{heroCareerCard.title} — {heroCareerCard.flowHeadline}</div>
+            <p id="hero-preview-snippet" class="text-xs text-muted leading-relaxed">{heroCareerCard.snippet}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research-Grounded Design Strip -->
+  <section class="border-b border-ink/15 py-16">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="max-w-2xl mb-12">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-accent" data-i18n="home.pillarsKicker">Calibrated Trust Architecture</p>
+        <h2 class="mt-2 font-serif text-3xl text-ink" data-i18n="home.pillarsH2">Built for scrutiny, not confirmation bias.</h2>
+      </div>
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div class="border-t border-ink/20 pt-5 space-y-2.5">
+          <div class="font-mono text-[11px] text-accent">01 · ANTI-BARNUM SPECIFICITY</div>
+          <h3 class="font-serif text-xl text-ink" data-i18n="home.p1Title">Trade-Offs, Not Flattery</h3>
+          <p class="text-sm leading-relaxed text-muted" data-i18n="home.p1Body">
+            Generic personality tools rely on vague praise that feels true to everyone. BirthRead highlights concrete behavioral trade-offs—showing where a strength creates friction under pressure.
+          </p>
+        </div>
+        <div class="border-t border-ink/20 pt-5 space-y-2.5">
+          <div class="font-mono text-[11px] text-accent">02 · MECHANISTIC PROVENANCE</div>
+          <h3 class="font-serif text-xl text-ink" data-i18n="home.p2Title">Two-Layer Traceability</h3>
+          <p class="text-sm leading-relaxed text-muted" data-i18n="home.p2Body">
+            Read plain-English strategy on Layer 1, then click <em>Trace logic</em> on any arena to verify the underlying 12-sector routing, feedback loops, and astronomical coordinates on Layer 2.
+          </p>
+        </div>
+        <div class="border-t border-ink/20 pt-5 space-y-2.5">
+          <div class="font-mono text-[11px] text-accent">03 · 12-YEAR TIMING CYCLES</div>
+          <h3 class="font-serif text-xl text-ink" data-i18n="home.p3Title">Structured Decision Windows</h3>
+          <p class="text-sm leading-relaxed text-muted" data-i18n="home.p3Body">
+            Maps your repeating 12-year phase cycle against live long-cycle astronomical windows so you know when to consolidate quietly and when to expand externally.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Specimen Monograph Excerpt -->
+  {specimenSection && (
+    <section class="border-b border-ink/15 py-16 bg-white/40">
+      <div class="mx-auto max-w-6xl px-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div class="max-w-2xl">
+            <p class="font-mono text-[11px] uppercase tracking-widest text-accent">Live Specimen Excerpt · Chapter 02</p>
+            <h2 class="mt-2 font-serif text-3xl text-ink">See the actual depth inside the $39 Monograph.</h2>
+            <p class="mt-2 text-sm text-muted">
+              Below is an unedited, build-time deterministic section rendered directly from the specimen chart—pairing behavioral synthesis on the left with verifiable sector routing and astronomical coordinates in the Tufte margin notes on the right.
+            </p>
+          </div>
+          <a href="/book" class="shrink-0 font-mono text-xs uppercase tracking-wider text-accent hover:underline">
+            Read Full Chapter 01 Free →
+          </a>
+        </div>
+        <RuleBlock section={specimenSection} />
+      </div>
+    </section>
+  )}
+
+  <!-- Monograph 5-Chapter Spec -->
+  <section class="mx-auto max-w-6xl px-6 py-18">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-5 space-y-5">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-accent">Executive Dossier Edition</p>
+        <h2 class="font-serif text-3xl sm:text-4xl leading-tight text-ink">
+          The BirthRead Blueprint: Your Complete 5-Chapter Operating Manual + Appendix A
+        </h2>
+        <p class="max-w-[62ch] text-sm sm:text-base leading-relaxed text-muted">
+          Generated deterministically from your structural graph—not hallucinated by a chatbot. Covers all 12 life arenas, multi-hop causal chains, Work &amp; Partner Fit matrices, a complete 12-year timing roadmap, 8 If–Then operating rules, and a single-click Complete Print PDF.
+        </p>
+        <div class="pt-2 flex items-baseline gap-3 border-t border-ink/10">
+          <span class="font-serif text-3xl text-ink">$39</span>
+          <span class="font-mono text-xs text-muted">One-time unlock · Complete 12-Arena Dossier + Print PDF</span>
+        </div>
+        <div class="pt-1 flex flex-wrap gap-3">
+          <a href="/app" class="inline-block rounded-sm bg-accent px-6 py-3 text-sm font-medium text-paper hover:opacity-90 transition">
+            Explore Free Blueprint First →
+          </a>
+          <a href="/book/full" class="inline-block rounded-sm border border-ink/25 px-5 py-3 text-sm font-medium text-ink hover:border-ink/60 transition">
+            Inspect Full Print Layout
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 divide-y divide-ink/15 border-y border-ink/15">
+        {[
+          ['01', 'Baseline Operating Architecture', 'Core identity driver, mental discipline, early-stage foundations, and long-term public arc with Tufte provenance notes.'],
+          ['02', 'Career, Resources & Leverage Chains', 'Multi-hop dispositor paths across work, income, real assets, and network compounding—plus your 4-row Work & Resource Fit Matrix.'],
+          ['03', 'Partnerships, Friction & Renewal', 'How 1-on-1 alliances, negotiation bottlenecks, shared risk, and recovery strategies behave—plus your Alliance & Conflict Profile.'],
+          ['04', 'Complete 12-Year Timing & Transit Map', 'Full 12-year forward operational cycle table overlaid with active Jupiter, Saturn, Rahu, and Uranus timing windows.'],
+          ['05', 'Decision Playbook, 90-Day Protocol & Arena Index', 'A 3-phase 90-Day Calibration Protocol, 8 bespoke Gollwitzer If–Then operating rules, and a complete 12-Arena quick-reference index.'],
+          ['APP. A', 'Astronomical & Structural Verification Ledger', 'Full traditional Siamese geometry wheel, planetary ephemeris longitude/dignity table, and 12-arena causal chain audit.'],
+        ].map(([num, title, desc]) => (
+          <div class="py-5 flex gap-5 items-start">
+            <span class="font-mono text-xs font-semibold text-accent shrink-0 pt-1">{num === 'APP. A' ? num : `CH.${num}`}</span>
+            <div>
+              <h3 class="font-serif text-lg text-ink">{title}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<script>
+  const box = document.getElementById('hero-specimen-box');
+  const raw = box?.getAttribute('data-specimen-cards');
+  const traceEl = document.getElementById('hero-trace-line');
+  const titleEl = document.getElementById('hero-preview-title');
+  const snippetEl = document.getElementById('hero-preview-snippet');
+
+  if (raw && box) {
+    try {
+      const cards = JSON.parse(raw) as Array<{
+        house: number;
+        title: string;
+        shortName: string;
+        flowHeadline: string;
+        routeTo: string;
+        routeHouse: number;
+        snippet: string;
+      }>;
+      box.querySelectorAll('.duang-sector').forEach((el) => {
+        el.addEventListener('click', () => {
+          const h = Number(el.getAttribute('data-house'));
+          const card = cards.find((c) => c.house === h);
+          if (!card) return;
+          if (traceEl) {
+            traceEl.textContent = `ARENA ${String(card.house).padStart(2, '0')} (${card.shortName.toUpperCase()}) → ARENA ${String(card.routeHouse).padStart(2, '0')} (${card.routeTo.toUpperCase()})`;
+          }
+          if (titleEl) titleEl.textContent = `${card.title} — ${card.flowHeadline}`;
+          if (snippetEl) snippetEl.textContent = card.snippet;
+        });
+      });
+    } catch {}
+  }
+</script>

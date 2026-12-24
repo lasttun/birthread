@@ -1,0 +1,57 @@
+---
+---
+<form id="birth-input-form" class="rounded-xl border border-ink/12 bg-white/80 p-5 shadow-xs space-y-4">
+  <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+    <h2 class="font-serif text-xl">Enter Birth Details</h2>
+    <span class="font-mono text-[11px] text-muted">No login required</span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="font-mono text-xs uppercase tracking-wider text-muted">Birth Date</span>
+      <input
+        id="input-date"
+        type="date"
+        required
+        value="1990-05-15"
+        class="mt-1.5 w-full rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none"
+      />
+    </label>
+
+    <label class="block">
+      <span class="font-mono text-xs uppercase tracking-wider text-muted">Local Birth Time</span>
+      <input
+        id="input-time"
+        type="time"
+        value="09:30"
+        class="mt-1.5 w-full rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:opacity-40"
+      />
+    </label>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-muted cursor-pointer">
+    <input id="input-unknown-time" type="checkbox" class="rounded border-ink/30 accent-accent" />
+    <span>I don't know my exact birth time (calculates Sidereal signs &amp; 8-Path Taksa only)</span>
+  </label>
+
+  <label class="block">
+    <span class="font-mono text-xs uppercase tracking-wider text-muted">Birth City</span>
+    <input
+      id="input-city"
+      type="text"
+      list="city-datalist"
+      required
+      value="Bangkok, Thailand"
+      placeholder="Search city (e.g., New York, London, Bangkok)"
+      class="mt-1.5 w-full rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-accent focus:outline-none"
+    />
+    <datalist id="city-datalist"></datalist>
+  </label>
+
+  <button
+    type="submit"
+    class="w-full rounded-lg bg-ink px-5 py-3 text-sm font-medium text-paper transition hover:bg-ink/90 cursor-pointer"
+  >
+    Generate Siamese Whole-Sign Chart
+  </button>
+</form>
